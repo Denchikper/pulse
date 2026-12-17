@@ -1,0 +1,15 @@
+# Pulse
+
+[Русский](README.md)
+
+Pulse is a standalone, self-hosted IoT fleet management platform for device enrollment, diagnostics, configuration, and safe firmware updates.
+
+The Next.js and TypeScript web UI uses a FastAPI REST API backed by PostgreSQL. The initial hardware target is WT32-ETH01 with a DS18B20 sensor and ESP-IDF firmware.
+
+Controllers initiate HTTPS connections and send heartbeats. Prometheus scrapes device metrics directly. Pulse runs with its own stack.
+
+## Getting started
+
+The project is in design. Start with the [architecture overview in Russian](architecture.md), [architecture decisions in Russian](adr/README.md), and the [bilingual roadmap](../ROADMAP.md). Installation steps will accompany the first deployable release.
+
+The project selected Apache License 2.0 for its own code. Third-party components retain their respective licenses.
