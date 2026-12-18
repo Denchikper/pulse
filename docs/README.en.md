@@ -13,3 +13,9 @@ Controllers initiate HTTPS connections and send heartbeats. Prometheus scrapes d
 The project is in design. Start with the [architecture overview in Russian](architecture.md), [architecture decisions in Russian](adr/README.md), and the [bilingual roadmap](../ROADMAP.md). Installation steps will accompany the first deployable release.
 
 The project selected Apache License 2.0 for its own code. Third-party components retain their respective licenses.
+
+## Repository checks
+
+Run `sh scripts/check-foundation.sh` from the repository root. This requires Git and a POSIX shell. GitHub Actions runs the check on pull requests into the default branch and pushes to `main`.
+
+Directories are prepared for upcoming components. Installation, run, and build commands will be documented as those components are added. The `.env.example` file is the local settings template.
