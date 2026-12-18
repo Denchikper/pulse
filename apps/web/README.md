@@ -21,3 +21,34 @@ and English. The language switcher keeps the current section.
 Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. Start `pnpm start`
 in another terminal, then run `pnpm test`. Set `PULSE_WEB_URL` to test
 a different address.
+
+## Реестр контроллеров
+
+В Compose веб-приложение обращается к FastAPI внутри сети. При локальной
+разработке запустите API отдельно. По умолчанию Web использует
+`http://127.0.0.1:8000`. Другой адрес задайте через `PULSE_WEB_API_URL`.
+Примените миграции и создайте администратора по [инструкции API](../../docs/README.md#доступ-администратора).
+
+Войдите на странице «Контроллеры». Поиск по имени и идентификатору работает
+по всему реестру. Список и карточка обновляются каждые 15 секунд, пока
+вкладка видима. Время последнего сигнала показывается в UTC.
+
+После изменения используемых маршрутов FastAPI запустите
+`pnpm generate:api` из `apps/web`. Команда берёт схемы из OpenAPI
+и обновляет типы клиента. Для неё нужен uv.
+
+## Controller registry
+
+With Compose, the web app connects to FastAPI on the internal network.
+For local development, start the API separately. The web app defaults to
+`http://127.0.0.1:8000`. Set `PULSE_WEB_API_URL` to use another address.
+Apply migrations and create an administrator using the
+[API guide](../../docs/README.en.md#administrator-access).
+
+Sign in on the Controllers page. Search covers names and identifiers
+across the registry. The list and details refresh every 15 seconds while
+the tab is visible. Last-seen timestamps use UTC.
+
+After changing a FastAPI operation used by the console, run
+`pnpm generate:api` from `apps/web`. It regenerates client types from
+OpenAPI and requires uv.

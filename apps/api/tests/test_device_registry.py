@@ -78,6 +78,11 @@ def test_registry_create_read_and_update(
     assert updated.json() == {**created.json(), "label": "Rack"}
     assert client.get(device_url, headers=headers).json() == updated.json()
     assert client.get(devices, headers=headers).json() == [updated.json()]
+    for term in ("RaCK", "SERIAL:001"):
+        response = client.get(devices, params={"q": term}, headers=headers)
+        assert response.json() == [updated.json()]
+    assert client.get(devices, params={"q": "%"}, headers=headers).json() == []
+    assert client.get(devices, params={"q": "missing"}, headers=headers).json() == []
     assert client.get(f"{devices}?offset=1&limit=1", headers=headers).json() == []
     assert client.get(f"{devices}/{uuid4()}", headers=headers).status_code == 404
     injected = client.post(

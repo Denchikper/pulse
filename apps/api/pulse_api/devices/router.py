@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, StringConstraints, computed_field
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -119,11 +119,20 @@ def add_device(data: DeviceInput, db: Database) -> DeviceRead:
 
 @router.get("/devices")
 def list_devices(
-    db: Database, offset: Offset = 0, limit: Limit = 50
+    db: Database,
+    offset: Offset = 0,
+    limit: Limit = 50,
+    q: Annotated[str, Query(max_length=128)] = "",
 ) -> list[DeviceRead]:
-    devices = db.scalars(
-        select(Device).order_by(Device.identifier).offset(offset).limit(limit)
-    )
+    query = select(Device)
+    if term := q.strip():
+        query = query.where(
+            or_(
+                Device.identifier.icontains(term, autoescape=True),
+                Device.label.icontains(term, autoescape=True),
+            )
+        )
+    devices = db.scalars(query.order_by(Device.identifier).offset(offset).limit(limit))
     return [DeviceRead.model_validate(device) for device in devices]
 
 
