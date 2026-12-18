@@ -14,6 +14,8 @@ The project is in design. Start with the [architecture overview in Russian](arch
 
 The project selected Apache License 2.0 for its own code. Third-party components retain their respective licenses.
 
+[The Pulse Device Protocol v1 contract](../contracts/pdp/v1/README.en.md) describes the device management interface.
+
 ## Repository checks
 
 Run `sh scripts/check-foundation.sh` from the repository root. This requires Git and a POSIX shell. GitHub Actions runs the check on pull requests into the default branch and pushes to `main`.
