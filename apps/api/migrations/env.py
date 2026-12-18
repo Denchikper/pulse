@@ -1,5 +1,6 @@
 from alembic import context
 
+import pulse_api.auth.models  # noqa: F401
 from pulse_api.database import Base, create_database_engine, database_url
 from pulse_api.settings import Settings
 

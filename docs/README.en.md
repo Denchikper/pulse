@@ -42,6 +42,18 @@ uv run --locked pyright pulse_api migrations tests
 uv run --locked pytest
 ```
 
+## Administrator access
+
+Apply the migrations, then create the first administrator from `apps/api`:
+
+```sh
+uv run --locked --env-file ../../.env python -m pulse_api.auth.bootstrap admin
+```
+
+With Compose, use `docker compose exec api python -m pulse_api.auth.bootstrap admin` from the repository root. The CLI asks for the password twice without echoing it and refuses creation if an administrator already exists.
+
+`POST /admin/v1/auth/login` accepts JSON fields `username` and `password`. Use the returned `access_token` in the `Authorization: Bearer …` header for `GET /admin/v1/auth/me` and `POST /admin/v1/auth/logout`. Behind Caddy, prefix these paths with `/api`. Sessions expire after 12 hours. Logout revokes the supplied session immediately. Send credentials and tokens over HTTPS in deployments.
+
 ## PostgreSQL and migrations
 
 For migrations, provision an empty PostgreSQL database and set `PULSE_API_DATABASE_URL` with the `postgresql+psycopg` driver. The baseline revision records the schema version in `alembic_version`. `GET /health` checks process liveness and works without a database connection.

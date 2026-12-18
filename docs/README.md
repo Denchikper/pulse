@@ -42,6 +42,18 @@ uv run --locked pyright pulse_api migrations tests
 uv run --locked pytest
 ```
 
+## Доступ администратора
+
+Примените миграции, затем создайте первого администратора из `apps/api`:
+
+```sh
+uv run --locked --env-file ../../.env python -m pulse_api.auth.bootstrap admin
+```
+
+В Compose выполните из корня `docker compose exec api python -m pulse_api.auth.bootstrap admin`. Команда дважды запрашивает пароль без отображения и отклоняет создание, если администратор уже есть.
+
+`POST /admin/v1/auth/login` принимает поля JSON `username` и `password`. Передавайте полученный `access_token` в заголовке `Authorization: Bearer …` для `GET /admin/v1/auth/me` и `POST /admin/v1/auth/logout`. При доступе через Caddy добавьте к путям префикс `/api`. Сессия истекает через 12 часов. Выход сразу отзывает переданную сессию. При развёртывании отправляйте учётные данные и токены по HTTPS.
+
 ## PostgreSQL и миграции
 
 Для миграций подготовьте пустую PostgreSQL и задайте `PULSE_API_DATABASE_URL` с драйвером `postgresql+psycopg`. Начальная ревизия регистрирует версию схемы в `alembic_version`. `GET /health` проверяет доступность процесса API и работает без подключения к БД.
