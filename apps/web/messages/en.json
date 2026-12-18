@@ -1,0 +1,6 @@
+{
+  "shell": { "nav": "Main navigation", "language": "Language", "overview": "Overview", "controllers": "Controllers" },
+  "overview": { "title": "Overview", "description": "Open Controllers to view the fleet workspace." },
+  "controllers": { "title": "Controllers", "description": "The controller list will be available when the registry is connected." },
+  "states": { "loading": "Loading…", "error": "Could not load this page.", "retry": "Try again" }
+}
