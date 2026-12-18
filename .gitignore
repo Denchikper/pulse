@@ -1,0 +1,34 @@
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+organization.yaml
+organization.local.yaml
+
+# Local tools and builds
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+.next/
+dist/
+build/
+*.egg-info/
+
+# ESP-IDF local build configuration
+sdkconfig
+sdkconfig.old
+managed_components/
