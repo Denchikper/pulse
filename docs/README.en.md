@@ -10,7 +10,7 @@ Controllers initiate HTTPS connections and send heartbeats. Prometheus scrapes d
 
 ## Getting started
 
-The project is in design. Start with the [architecture overview in Russian](architecture.md), [architecture decisions in Russian](adr/README.md), and the [bilingual roadmap](../ROADMAP.md). Installation steps will accompany the first deployable release.
+The project is in design. Start with the [architecture overview in Russian](architecture.md), [architecture decisions in Russian](adr/README.md), and the [bilingual roadmap](../ROADMAP.md). See the [Docker Compose guide](../deploy/README.md#english) to start the web app, API, and database.
 
 The project selected Apache License 2.0 for its own code. Third-party components retain their respective licenses.
 

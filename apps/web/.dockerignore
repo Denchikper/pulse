@@ -1,0 +1,17 @@
+*
+!package.json
+!pnpm-lock.yaml
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+!proxy.ts
+!app/
+!app/**
+!components/
+!components/**
+!i18n/
+!i18n/**
+!lib/
+!lib/**
+!messages/
+!messages/**
