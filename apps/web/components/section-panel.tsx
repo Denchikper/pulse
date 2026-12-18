@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
-export function SectionPanel({ section }: { section: "overview" | "controllers" }) {
-  const t = useTranslations(section);
+export function SectionPanel() {
+  const t = useTranslations("overview");
   return (
     <section className="space-y-5">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>

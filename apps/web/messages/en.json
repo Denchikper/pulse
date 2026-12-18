@@ -1,6 +1,51 @@
 {
-  "shell": { "nav": "Main navigation", "language": "Language", "overview": "Overview", "controllers": "Controllers" },
-  "overview": { "title": "Overview", "description": "Open Controllers to view the fleet workspace." },
-  "controllers": { "title": "Controllers", "description": "The controller list will be available when the registry is connected." },
-  "states": { "loading": "Loading…", "error": "Could not load this page.", "retry": "Try again" }
+  "shell": {
+    "nav": "Main navigation",
+    "language": "Language",
+    "overview": "Overview",
+    "controllers": "Controllers"
+  },
+  "overview": {
+    "title": "Overview",
+    "description": "Open Controllers to view the fleet workspace."
+  },
+  "controllers": {
+    "title": "Controllers",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "username": "Username",
+    "password": "Password",
+    "credentials": "Check your username and password.",
+    "unavailable": "The API is unavailable. Try again.",
+    "searchLabel": "Search controllers",
+    "searchHint": "Name or identifier",
+    "search": "Search",
+    "refresh": "Refresh",
+    "name": "Controller",
+    "status": "Status",
+    "firmware": "Firmware",
+    "lastSeen": "Last seen (UTC)",
+    "neverSeen": "No heartbeat yet",
+    "unreported": "Not reported",
+    "empty": "No controllers have been registered.",
+    "noMatches": "No controllers match this search.",
+    "emptyPage": "There are no controllers on this page.",
+    "pagination": "Controller pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "online": "Online",
+    "offline": "Offline",
+    "back": "All controllers",
+    "missing": "Controller not found",
+    "identifier": "Identifier",
+    "profile": "Profile",
+    "protocol": "Protocol version",
+    "appliedRevision": "Applied revision"
+  },
+  "states": {
+    "loading": "Loading…",
+    "error": "Could not load this page.",
+    "retry": "Try again"
+  }
 }

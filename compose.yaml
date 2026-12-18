@@ -41,6 +41,9 @@ services:
 
   web:
     build: ./apps/web
+    environment:
+      PULSE_WEB_API_URL: http://api:8000
+      PULSE_SITE_ADDRESS: ${PULSE_SITE_ADDRESS:-http://localhost}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ru').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 10s

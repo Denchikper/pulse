@@ -18,6 +18,8 @@ for (const [locale, other, title] of [
     const html = await response.text();
     assert.match(html, new RegExp(`<html[^>]+lang="${locale}"`));
     assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`));
+    assert.match(html, /autocomplete="current-password"/i);
+    assert.doesNotMatch(html, /pulse_admin_session/);
     const alternate = `/${other}/controllers`;
     assert.ok(html.includes(`href="${alternate}"`));
     const switched = await fetch(new URL(alternate, base));

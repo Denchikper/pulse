@@ -18,16 +18,19 @@ export function ShellNav() {
   return (
     <div className="flex flex-col gap-4 md:min-h-0 md:flex-1">
       <nav aria-label={t("nav")} className="flex flex-wrap gap-1 md:flex-col">
-        {sections.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            className={cn("rounded-md px-3 py-2 text-sm hover:bg-muted", pathname === href && "bg-muted font-semibold")}
-          >
-            {t(label)}
-          </Link>
-        ))}
+        {sections.map(({ href, label }) => {
+          const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn("rounded-md px-3 py-2 text-sm hover:bg-muted", active && "bg-muted font-semibold")}
+            >
+              {t(label)}
+            </Link>
+          );
+        })}
       </nav>
       <nav aria-label={t("language")} className="flex gap-2 md:mt-auto">
         {routing.locales.map((option) => (
