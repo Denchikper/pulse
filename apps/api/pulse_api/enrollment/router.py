@@ -5,7 +5,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, Field, StringConstraints, ValidationError
 from sqlalchemy.exc import IntegrityError
@@ -22,16 +21,12 @@ from pulse_api.enrollment.service import (
     register,
     revoke,
 )
+from pulse_api.pdp.http import NO_STORE, Credential, error, is_json, read_body
 
 admin_router = APIRouter(prefix="/admin/v1/enrollments", tags=["enrollment-admin"])
 device_router = APIRouter(prefix="/device/v1", tags=["device-enrollment"])
 Database = Annotated[Session, Depends(get_database_session)]
 Administrator = Annotated[str, Depends(require_admin)]
-Credential = Annotated[
-    HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
-]
-_NO_STORE = {"Cache-Control": "no-store"}
-_BODY_LIMIT = 16 * 1024
 
 
 class IssueInput(BaseModel):
@@ -75,7 +70,7 @@ def issue_enrollment(
         )
     except EnrollmentMissing:
         raise HTTPException(404, "Device profile not found") from None
-    response.headers.update(_NO_STORE)
+    response.headers.update(NO_STORE)
     return IssuedEnrollment(
         enrollment_id=enrollment_id, token=token, expires_at=expires_at
     )
@@ -89,23 +84,7 @@ def revoke_enrollment(
         revoke(db, enrollment_id, actor)
     except EnrollmentMissing:
         raise HTTPException(404, "Enrollment not found") from None
-    return Response(status_code=204, headers=_NO_STORE)
-
-
-async def read_body(request: Request) -> bytes | None:
-    body = bytearray()
-    async for chunk in request.stream():
-        if len(body) + len(chunk) > _BODY_LIMIT:
-            return None
-        body.extend(chunk)
-    return bytes(body)
-
-
-def error(status: int, code: str) -> JSONResponse:
-    headers = dict(_NO_STORE)
-    if status == 401:
-        headers["WWW-Authenticate"] = "Bearer"
-    return JSONResponse({"code": code}, status_code=status, headers=headers)
+    return Response(status_code=204, headers=NO_STORE)
 
 
 @device_router.post("/enrollment", status_code=201, response_model=EnrollmentResponse)
@@ -122,10 +101,7 @@ def enroll(
         or re.fullmatch(r"[0-9a-f]{64}", credential.credentials) is None
     ):
         return error(401, "unauthorized")
-    media_type = (
-        request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    )
-    if media_type != "application/json":
+    if not is_json(request):
         return error(415, "unsupported_media_type")
     if body is None:
         return error(413, "content_too_large")
@@ -159,5 +135,5 @@ def enroll(
             return error(409, "state_conflict")
         raise
 
-    response.headers.update(_NO_STORE)
+    response.headers.update(NO_STORE)
     return EnrollmentResponse(deviceId=device_id)

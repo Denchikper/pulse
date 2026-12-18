@@ -61,7 +61,7 @@ Use an administrative bearer session for the routes below. With Caddy, prefix th
 - `POST /admin/v1/device-profiles` creates a profile from `code`, `label` and `model`. `GET` lists profiles.
 - `POST /admin/v1/devices` creates a device from `identifier`, `profile_code` and `label`. Identifiers are case-sensitive and globally unique. Duplicate identifiers and profile codes return `409`.
 - `GET /admin/v1/devices` lists devices. `GET /admin/v1/devices/{device_id}` returns a record by its server-assigned UUID. `PUT` at that path replaces the label and profile. An unknown device or profile returns `404`.
-- Lists accept `offset` and `limit` (1–100, default 50). The read-only `last_seen` timestamp is null until a device report is recorded.
+- Lists accept `offset` and `limit` (1–100, default 50). The read-only report includes `last_seen`, firmware and protocol versions, applied and rejected revisions, and `status`. A device is `offline` until its first accepted heartbeat and from 90 seconds after its most recent fresh report.
 
 ## PostgreSQL and migrations
 

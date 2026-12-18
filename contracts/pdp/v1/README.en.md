@@ -50,6 +50,8 @@ Example `200` response:
 
 The server atomically records the time of first receipt, the device report, and the job result if provided. A replay returns the stored response without updating last-seen time or repeating state changes. When the server has no work to deliver, it omits `desiredConfig` and `job`. Omission leaves applied configuration and previously delivered jobs in place.
 
+Pulse currently returns a 30-second heartbeat interval. The administrative registry reports `offline` before the first heartbeat or after 90 seconds without a fresh accepted report. A replay does not extend availability. This API records configuration reports, while configuration and job publishers are separate features. Until jobs can be issued, a report containing a job result returns `409 unknown_job_result` without changing the device state.
+
 ## Configuration and jobs
 
 - Revisions increase per device. A revision is immutable and contains a full configuration snapshot for the controller model and firmware version. To roll back, publish the previous settings under a new revision.

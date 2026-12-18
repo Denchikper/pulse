@@ -107,13 +107,14 @@ def register(
         return device.id
 
 
-def active_device_id(db: Session, token: str) -> UUID | None:
-    return db.scalar(
-        select(Enrollment.device_id).where(
-            Enrollment.device_token_hash == digest(token.encode()),
-            Enrollment.revoked_at.is_(None),
-        )
+def active_device_id(db: Session, token: str, *, lock: bool = False) -> UUID | None:
+    statement = select(Enrollment.device_id).where(
+        Enrollment.device_token_hash == digest(token.encode()),
+        Enrollment.revoked_at.is_(None),
     )
+    if lock:
+        statement = statement.with_for_update()
+    return db.scalar(statement)
 
 
 def revoke(db: Session, enrollment_id: UUID, actor: str) -> None:
