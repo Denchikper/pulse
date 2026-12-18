@@ -38,3 +38,28 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest
 ```
+
+## PostgreSQL and migrations
+
+For migrations, provision an empty PostgreSQL database and set `PULSE_API_DATABASE_URL` with the `postgresql+psycopg` driver. The baseline revision records the schema version in `alembic_version`. `GET /health` checks process liveness and works without a database connection.
+
+From `apps/api`, run:
+
+```sh
+uv run --locked --env-file ../../.env alembic upgrade head
+uv run --locked --env-file ../../.env alembic current
+```
+
+Use a dedicated database for integration testing. For example, start a temporary PostgreSQL 17 instance in a separate terminal:
+
+```sh
+docker run --rm -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pulse -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=pulse_test postgres:17-alpine
+```
+
+Once PostgreSQL is ready, run from `apps/api`:
+
+```sh
+PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test uv run --locked pytest
+```
+
+The test creates a randomly named schema, runs the migrations and drops only that schema. The test role needs permission to create schemas. Without `PULSE_API_TEST_DATABASE_URL`, pytest skips the integration test. Stop the temporary container with Ctrl+C when finished.
