@@ -1,0 +1,137 @@
+from datetime import datetime
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from pulse_api.auth.router import require_admin
+from pulse_api.database import get_database_session
+from pulse_api.devices.models import Device, DeviceProfile
+from pulse_api.devices.service import ProfileNotFound, create_device
+
+router = APIRouter(
+    prefix="/admin/v1",
+    tags=["device-registry"],
+    dependencies=[Depends(require_admin)],
+    responses={401: {"description": "Administrator session required"}},
+)
+Database = Annotated[Session, Depends(get_database_session)]
+Offset = Annotated[int, Query(ge=0)]
+Limit = Annotated[int, Query(ge=1, le=100)]
+ProfileCode = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]
+Label = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)
+]
+Identifier = Annotated[
+    str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+]
+ModelName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
+]
+
+
+class ProfileInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: ProfileCode
+    label: Label
+    model: ModelName
+
+
+class ProfileRead(ProfileInput):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DeviceDetails(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    profile_code: ProfileCode
+    label: Label
+
+
+class DeviceInput(DeviceDetails):
+    identifier: Identifier
+
+
+class DeviceRead(DeviceInput):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    last_seen: datetime | None
+
+
+@router.post("/device-profiles", status_code=201)
+def add_profile(data: ProfileInput, db: Database) -> ProfileRead:
+    statement = (
+        insert(DeviceProfile)
+        .values(code=data.code, label=data.label, model=data.model)
+        .on_conflict_do_nothing(index_elements=[DeviceProfile.code])
+        .returning(DeviceProfile)
+    )
+    with db.begin():
+        profile = db.scalar(statement)
+        if profile is None:
+            raise HTTPException(409, "Device profile code already exists")
+        return ProfileRead.model_validate(profile)
+
+
+@router.get("/device-profiles")
+def list_profiles(
+    db: Database, offset: Offset = 0, limit: Limit = 50
+) -> list[ProfileRead]:
+    profiles = db.scalars(
+        select(DeviceProfile).order_by(DeviceProfile.code).offset(offset).limit(limit)
+    )
+    return [ProfileRead.model_validate(profile) for profile in profiles]
+
+
+@router.post("/devices", status_code=201)
+def add_device(data: DeviceInput, db: Database) -> DeviceRead:
+    try:
+        with db.begin():
+            device = create_device(
+                db,
+                identifier=data.identifier,
+                profile_code=data.profile_code,
+                label=data.label,
+            )
+            if device is None:
+                raise HTTPException(409, "Device identifier already exists")
+            return DeviceRead.model_validate(device)
+    except ProfileNotFound:
+        raise HTTPException(404, "Device profile not found") from None
+
+
+@router.get("/devices")
+def list_devices(
+    db: Database, offset: Offset = 0, limit: Limit = 50
+) -> list[DeviceRead]:
+    devices = db.scalars(
+        select(Device).order_by(Device.identifier).offset(offset).limit(limit)
+    )
+    return [DeviceRead.model_validate(device) for device in devices]
+
+
+@router.get("/devices/{device_id}")
+def get_device(device_id: UUID, db: Database) -> DeviceRead:
+    device = db.get(Device, device_id)
+    if device is None:
+        raise HTTPException(404, "Device not found")
+    return DeviceRead.model_validate(device)
+
+
+@router.put("/devices/{device_id}")
+def update_device(device_id: UUID, data: DeviceDetails, db: Database) -> DeviceRead:
+    with db.begin():
+        device = db.get(Device, device_id, with_for_update=True)
+        if device is None:
+            raise HTTPException(404, "Device not found")
+        if db.get(DeviceProfile, data.profile_code) is None:
+            raise HTTPException(404, "Device profile not found")
+        device.label = data.label
+        device.profile_code = data.profile_code
+        return DeviceRead.model_validate(device)

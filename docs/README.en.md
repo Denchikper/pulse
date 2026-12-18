@@ -54,6 +54,15 @@ With Compose, use `docker compose exec api python -m pulse_api.auth.bootstrap ad
 
 `POST /admin/v1/auth/login` accepts JSON fields `username` and `password`. Use the returned `access_token` in the `Authorization: Bearer …` header for `GET /admin/v1/auth/me` and `POST /admin/v1/auth/logout`. Behind Caddy, prefix these paths with `/api`. Sessions expire after 12 hours. Logout revokes the supplied session immediately. Send credentials and tokens over HTTPS in deployments.
 
+## Device registry
+
+Use an administrative bearer session for the routes below. With Caddy, prefix the paths with `/api`.
+
+- `POST /admin/v1/device-profiles` creates a profile from `code`, `label` and `model`. `GET` lists profiles.
+- `POST /admin/v1/devices` creates a device from `identifier`, `profile_code` and `label`. Identifiers are case-sensitive and globally unique. Duplicate identifiers and profile codes return `409`.
+- `GET /admin/v1/devices` lists devices. `GET /admin/v1/devices/{device_id}` returns a record by its server-assigned UUID. `PUT` at that path replaces the label and profile. An unknown device or profile returns `404`.
+- Lists accept `offset` and `limit` (1–100, default 50). The read-only `last_seen` timestamp is null until a device report is recorded.
+
 ## PostgreSQL and migrations
 
 For migrations, provision an empty PostgreSQL database and set `PULSE_API_DATABASE_URL` with the `postgresql+psycopg` driver. The baseline revision records the schema version in `alembic_version`. `GET /health` checks process liveness and works without a database connection.
