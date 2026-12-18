@@ -14,6 +14,8 @@ Pulse — самостоятельная self-hosted платформа упра
 
 Для собственного кода выбрана Apache License 2.0. Сторонние компоненты сохраняют свои лицензии.
 
+[Контракт Pulse Device Protocol v1](../contracts/pdp/v1/README.md) описывает управляющий интерфейс контроллеров.
+
 ## Проверка рабочей копии
 
 Из корня репозитория выполните `sh scripts/check-foundation.sh`. Проверка требует Git и POSIX shell. GitHub Actions выполняет её при pull request в основную ветку и при push в `main`.

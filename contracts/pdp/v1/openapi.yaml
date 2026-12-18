@@ -1,0 +1,298 @@
+openapi: 3.1.0
+info:
+  title: Pulse Device Protocol
+  version: 1.0.0
+  description: Device-facing management API for Pulse.
+servers:
+  - url: https://pulse.example.com
+paths:
+  /api/device/v1/enrollment:
+    post:
+      operationId: enrollDevice
+      summary: Register a controller with a single-use enrollment token.
+      security:
+        - EnrollmentToken: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+            example:
+              model: WT32-ETH01
+              firmwareVersion: '1.0.0'
+              deviceToken: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+      responses:
+        '201':
+          description: The device was registered, or its original registration was replayed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+              example:
+                deviceId: 4308bd80-b723-4efb-864d-9e9836d63045
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/ContentTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/device/v1/heartbeat:
+    post:
+      operationId: sendHeartbeat
+      summary: Report device state and receive desired configuration and pending work.
+      security:
+        - DeviceToken: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeartbeatRequest'
+            example:
+              firmwareVersion: '1.0.0'
+              appliedRevision: 7
+              configRejection: { revision: 8, reason: unsupported }
+              jobResult:
+                jobId: af63ea23-8f66-4ae1-b5de-e53336fd84fb
+                outcome: succeeded
+      responses:
+        '200':
+          description: The report was recorded and pending work was returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeartbeatResponse'
+              example:
+                nextHeartbeatSeconds: 30
+                desiredConfig:
+                  revision: 9
+                  values: { sampleIntervalSeconds: 60 }
+                job:
+                  id: 21b6f549-22ab-4b1a-ae06-ee3666530dbe
+                  type: check_health
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/ContentTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+components:
+  securitySchemes:
+    EnrollmentToken:
+      type: http
+      scheme: bearer
+      description: Single-use, expiring credential issued for one enrollment.
+    DeviceToken:
+      type: http
+      scheme: bearer
+      description: Revocable opaque credential bound to one device.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID for one logical POST. Reuse it with the same body when retrying.
+      schema:
+        type: string
+        format: uuid
+  headers:
+    Authenticate:
+      description: Bearer authentication challenge.
+      schema:
+        type: string
+        const: Bearer
+    RetryAfter:
+      description: Delay in whole seconds before retrying.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 3600
+  responses:
+    BadRequest:
+      description: The header or JSON body is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: invalid_request }
+    Unauthorized:
+      description: The credential is missing, invalid, expired or revoked.
+      headers:
+        WWW-Authenticate:
+          $ref: '#/components/headers/Authenticate'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: unauthorized }
+    Conflict:
+      description: The idempotency key was reused with a different body, or the request conflicts with device state.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            idempotencyConflict:
+              value: { code: idempotency_conflict }
+            stateConflict:
+              value: { code: state_conflict }
+    ContentTooLarge:
+      description: The body exceeds the accepted size.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: content_too_large }
+    UnsupportedMedia:
+      description: The request must use application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: unsupported_media_type }
+    RateLimited:
+      description: The request rate exceeded the current limit.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: rate_limited }
+    Unavailable:
+      description: The service is temporarily unavailable.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: { code: unavailable }
+  schemas:
+    EnrollmentRequest:
+      type: object
+      required: [model, firmwareVersion, deviceToken]
+      properties:
+        model:
+          type: string
+          minLength: 1
+          maxLength: 64
+        firmwareVersion:
+          $ref: '#/components/schemas/FirmwareVersion'
+        deviceToken:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          writeOnly: true
+          description: Thirty-two random bytes generated by the controller and encoded as lowercase hex.
+    EnrollmentResponse:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+    FirmwareVersion:
+      type: string
+      minLength: 1
+      maxLength: 64
+    Revision:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    HeartbeatRequest:
+      type: object
+      required: [firmwareVersion, appliedRevision]
+      properties:
+        firmwareVersion:
+          $ref: '#/components/schemas/FirmwareVersion'
+        appliedRevision:
+          description: The revision in use after boot, or null until one has been applied.
+          oneOf:
+            - $ref: '#/components/schemas/Revision'
+            - type: 'null'
+        configRejection:
+          $ref: '#/components/schemas/ConfigRejection'
+        jobResult:
+          $ref: '#/components/schemas/JobResult'
+    HeartbeatResponse:
+      type: object
+      required: [nextHeartbeatSeconds]
+      properties:
+        nextHeartbeatSeconds:
+          type: integer
+          minimum: 5
+          maximum: 3600
+        desiredConfig:
+          $ref: '#/components/schemas/DesiredConfig'
+        job:
+          $ref: '#/components/schemas/Job'
+    DesiredConfig:
+      type: object
+      required: [revision, values]
+      properties:
+        revision:
+          $ref: '#/components/schemas/Revision'
+        values:
+          type: object
+          description: Full snapshot defined by the controller model and supported firmware.
+    ConfigRejection:
+      type: object
+      required: [revision, reason]
+      properties:
+        revision:
+          $ref: '#/components/schemas/Revision'
+        reason:
+          type: string
+          enum: [unsupported, invalid]
+    Job:
+      type: object
+      required: [id, type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{0,63}$'
+          description: The initial v1 job type is check_health.
+    JobResult:
+      type: object
+      required: [jobId, outcome]
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum: [succeeded, failed, unsupported]
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{0,63}$'
