@@ -38,3 +38,28 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest
 ```
+
+## PostgreSQL и миграции
+
+Для миграций подготовьте пустую PostgreSQL и задайте `PULSE_API_DATABASE_URL` с драйвером `postgresql+psycopg`. Начальная ревизия регистрирует версию схемы в `alembic_version`. `GET /health` проверяет доступность процесса API и работает без подключения к БД.
+
+Из `apps/api` выполните:
+
+```sh
+uv run --locked --env-file ../../.env alembic upgrade head
+uv run --locked --env-file ../../.env alembic current
+```
+
+Для интеграционного теста используйте отдельную тестовую базу. Например, запустите временный PostgreSQL 17 в отдельном терминале:
+
+```sh
+docker run --rm -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pulse -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=pulse_test postgres:17-alpine
+```
+
+После запуска PostgreSQL выполните из `apps/api`:
+
+```sh
+PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test uv run --locked pytest
+```
+
+Тест создаёт случайно именованную схему, выполняет миграции и удаляет только эту схему. Тестовому пользователю нужно право создавать схемы. Без `PULSE_API_TEST_DATABASE_URL` интеграционный тест пропускается. Временный контейнер можно остановить через Ctrl+C после проверки.
