@@ -1,15 +1,16 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, computed_field
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from pulse_api.auth.router import require_admin
 from pulse_api.database import get_database_session
+from pulse_api.devices.heartbeat import Status, availability
 from pulse_api.devices.models import Device, DeviceProfile
 from pulse_api.devices.service import ProfileNotFound, create_device
 
@@ -62,6 +63,16 @@ class DeviceRead(DeviceInput):
 
     id: UUID
     last_seen: datetime | None
+    firmware_version: str | None
+    protocol_version: int | None
+    applied_revision: int | None
+    rejected_revision: int | None
+    rejection_reason: str | None
+
+    @computed_field
+    @property
+    def status(self) -> Status:
+        return availability(self.last_seen, datetime.now(UTC))
 
 
 @router.post("/device-profiles", status_code=201)

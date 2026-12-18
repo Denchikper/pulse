@@ -9,6 +9,7 @@ from pulse_api.database import create_database_engine
 from pulse_api.devices.router import router as devices_router
 from pulse_api.enrollment.router import admin_router, device_router
 from pulse_api.health.router import router as health_router
+from pulse_api.heartbeat.router import router as heartbeat_router
 from pulse_api.settings import Settings
 
 
@@ -38,4 +39,5 @@ def create_app() -> FastAPI:
     app.include_router(devices_router)
     app.include_router(admin_router)
     app.include_router(device_router)
+    app.include_router(heartbeat_router)
     return app
