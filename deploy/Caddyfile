@@ -1,9 +1,18 @@
 {$PULSE_SITE_ADDRESS} {
-	handle_path /api/* {
-		reverse_proxy api:8000
+	@plaintextDevice {
+		path /api/device/v1/*
+		expression `{http.request.scheme} == "http"`
 	}
 
-	handle {
-		reverse_proxy web:3000
+	route {
+		respond @plaintextDevice 403
+
+		handle_path /api/* {
+			reverse_proxy api:8000
+		}
+
+		handle {
+			reverse_proxy web:3000
+		}
 	}
 }

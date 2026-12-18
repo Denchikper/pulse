@@ -20,7 +20,9 @@ Web и API доступны внутри сети Compose. Caddy публику�
 Для публичного TLS направьте DNS на сервер, откройте TCP 80 и 443 и задайте
 `PULSE_SITE_ADDRESS=pulse.example.org`, `PULSE_BIND_IP=0.0.0.0`,
 `PULSE_HTTP_PORT=80` и `PULSE_HTTPS_PORT=443`. Caddy получит сертификат
-и будет перенаправлять HTTP на HTTPS.
+и будет перенаправлять HTTP на HTTPS. PDP по пути `/api/device/v1/`
+работает через HTTPS. Для локальной проверки TLS задайте
+`PULSE_SITE_ADDRESS=localhost` и доверьте тестовому клиенту локальный CA Caddy.
 
 `docker compose down` останавливает стек и сохраняет тома БД и Caddy.
 Команда `docker compose down -v` удаляет эти данные.
@@ -44,7 +46,9 @@ stay inside the Compose network. Caddy exposes the UI and API.
 For public TLS, point DNS at the server, open TCP ports 80 and 443, and
 set `PULSE_SITE_ADDRESS=pulse.example.org`, `PULSE_BIND_IP=0.0.0.0`,
 `PULSE_HTTP_PORT=80`, and `PULSE_HTTPS_PORT=443`. Caddy obtains a
-certificate and redirects HTTP to HTTPS.
+certificate and redirects HTTP to HTTPS. PDP under `/api/device/v1/`
+requires HTTPS. For local TLS checks, set `PULSE_SITE_ADDRESS=localhost`
+and configure the test client to trust Caddy’s local CA.
 
 `docker compose down` stops the stack and keeps PostgreSQL and Caddy
 volumes. `docker compose down -v` deletes those volumes.

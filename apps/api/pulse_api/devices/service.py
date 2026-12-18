@@ -21,3 +21,8 @@ def create_device(
         .returning(Device)
     )
     return db.scalar(statement)
+
+
+def profile_model(db: Session, profile_code: str) -> str | None:
+    profile = db.get(DeviceProfile, profile_code)
+    return profile.model if profile is not None else None
