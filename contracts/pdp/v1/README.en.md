@@ -8,6 +8,8 @@ PDP is the controller management API. Controllers initiate HTTPS requests to rep
 
 The operator provisions the controller with the server address, a trusted CA and an expiring single-use enrollment token. The controller generates 32 random bytes with a cryptographically secure generator, encodes them as lowercase hex, and persists the resulting device token and the idempotency key before sending its first request.
 
+An administrator issues a token with `POST /api/admin/v1/enrollments` and an administrative session. Send `identifier`, `profile_code`, and optionally `ttl_seconds` (1–86400, default 900). The response contains `enrollment_id`, `token` and `expires_at`. Transfer the token securely at issuance. `POST /api/admin/v1/enrollments/{enrollment_id}/revoke` revokes the enrollment token and, if already registered, the device credential. The reported model must match the bound profile.
+
 ```http
 POST /api/device/v1/enrollment HTTP/1.1
 Host: pulse.example.com

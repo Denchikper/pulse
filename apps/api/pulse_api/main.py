@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 from pulse_api.auth.router import router as auth_router
 from pulse_api.database import create_database_engine
 from pulse_api.devices.router import router as devices_router
+from pulse_api.enrollment.router import admin_router, device_router
 from pulse_api.health.router import router as health_router
 from pulse_api.settings import Settings
 
@@ -35,4 +36,6 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(devices_router)
+    app.include_router(admin_router)
+    app.include_router(device_router)
     return app

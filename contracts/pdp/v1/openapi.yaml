@@ -10,6 +10,7 @@ paths:
     post:
       operationId: enrollDevice
       summary: Register a controller with a single-use enrollment token.
+      description: The token binds the registry identifier and profile. The reported model must match the profile. A byte-identical replay with the same key returns the original device ID for 24 hours after successful registration, unless credentials were revoked.
       security:
         - EnrollmentToken: []
       parameters:
