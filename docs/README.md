@@ -20,4 +20,21 @@ Pulse — самостоятельная self-hosted платформа упра
 
 Из корня репозитория выполните `sh scripts/check-foundation.sh`. Проверка требует Git и POSIX shell. GitHub Actions выполняет её при pull request в основную ветку и при push в `main`.
 
-Каталоги подготовлены для последующих компонентов. Команды установки, запуска и сборки появятся вместе с соответствующими приложениями. `.env.example` служит шаблоном локальных настроек.
+## Локальный запуск API
+
+Понадобятся [uv](https://docs.astral.sh/uv/) и Python 3.12 или новее. Из корня репозитория выполните:
+
+```sh
+cd apps/api
+uv run --locked uvicorn pulse_api.main:create_app --factory
+```
+
+`GET http://127.0.0.1:8000/health` возвращает `200` и `{"status":"ok"}`. Это проверка доступности процесса API. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`. Переменная окружения `PULSE_API_TITLE` переопределяет заголовок API в OpenAPI. Для загрузки локального файла настроек используйте `uv run --locked --env-file ../../.env uvicorn pulse_api.main:create_app --factory`. Шаблон находится в `.env.example`.
+
+Проверки из `apps/api`:
+
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest
+```
