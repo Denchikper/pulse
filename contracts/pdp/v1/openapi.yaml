@@ -62,6 +62,7 @@ paths:
             schema:
               $ref: '#/components/schemas/HeartbeatRequest'
             example:
+              sequence: 12
               firmwareVersion: '1.0.0'
               appliedRevision: 7
               configRejection: { revision: 8, reason: unsupported }
@@ -70,7 +71,7 @@ paths:
                 outcome: succeeded
       responses:
         '200':
-          description: The report was recorded and pending work was returned.
+          description: A fresh report was recorded, or the latest accepted heartbeat was replayed without state changes.
           content:
             application/json:
               schema:
@@ -88,7 +89,20 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: The heartbeat conflicts with the latest accepted sequence, request bytes or job state. No state was changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                changedBytes:
+                  value: { code: idempotency_conflict }
+                delayedReport:
+                  value: { code: stale_heartbeat }
+                expiredJob:
+                  value: { code: unknown_job_result }
+                contradictoryResult:
+                  value: { code: state_conflict }
         '413':
           $ref: '#/components/responses/ContentTooLarge'
         '415':
@@ -225,8 +239,13 @@ components:
       maximum: 2147483647
     HeartbeatRequest:
       type: object
-      required: [firmwareVersion, appliedRevision]
+      required: [sequence, firmwareVersion, appliedRevision]
       properties:
+        sequence:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          description: Strictly increasing device counter, persisted with the request before sending and preserved across reboot or credential renewal.
         firmwareVersion:
           $ref: '#/components/schemas/FirmwareVersion'
         appliedRevision:
