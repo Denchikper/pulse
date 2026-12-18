@@ -1,0 +1,62 @@
+name: API CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API and PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pulse
+          POSTGRES_PASSWORD: pulse-ci
+          POSTGRES_DB: pulse_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U pulse -d pulse_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+      - name: Install API dependencies
+        run: uv sync --locked --python 3.12
+      - name: Lint, format and type check
+        run: |
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked pyright pulse_api migrations tests
+      - name: Check migrations and run tests
+        env:
+          PULSE_API_TEST_DATABASE_URL: postgresql+psycopg://pulse:pulse-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/pulse_test
+        run: |
+          export PULSE_API_DATABASE_URL="$PULSE_API_TEST_DATABASE_URL"
+          uv run --locked alembic upgrade head
+          uv run --locked alembic check
+          uv run --locked pytest --require-postgres

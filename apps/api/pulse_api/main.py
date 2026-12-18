@@ -1,11 +1,34 @@
-from fastapi import FastAPI
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
+
+from pulse_api.database import create_database_engine
 from pulse_api.health.router import router as health_router
 from pulse_api.settings import Settings
 
 
 def create_app() -> FastAPI:
     settings = Settings()
-    app = FastAPI(title=settings.title)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = (
+            create_database_engine(settings)
+            if settings.database_url is not None
+            else None
+        )
+        app.state.database_sessions = (
+            sessionmaker(bind=engine) if engine is not None else None
+        )
+        try:
+            yield
+        finally:
+            app.state.database_sessions = None
+            if engine is not None:
+                engine.dispose()
+
+    app = FastAPI(title=settings.title, lifespan=lifespan)
     app.include_router(health_router)
     return app

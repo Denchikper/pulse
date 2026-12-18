@@ -31,11 +31,14 @@ uv run --locked uvicorn pulse_api.main:create_app --factory
 
 `GET http://127.0.0.1:8000/health` returns `200` and `{"status":"ok"}` as a process liveness check. Swagger UI is available at `http://127.0.0.1:8000/docs`. Set `PULSE_API_TITLE` to override the title in OpenAPI. To load local settings from a file, run `uv run --locked --env-file ../../.env uvicorn pulse_api.main:create_app --factory`. Use `.env.example` as a template.
 
+When `PULSE_API_DATABASE_URL` is set, each API process keeps one connection pool for the application lifespan. Synchronous handlers that use the database depend on `get_database_session`. The session closes after the request. Write operations explicitly begin a transaction with `with session.begin()` before the first database operation in that session. Those handlers return `503` when the database URL is unset.
+
 From `apps/api`, run the API checks:
 
 ```sh
 uv run --locked ruff check .
 uv run --locked ruff format --check .
+uv run --locked pyright pulse_api migrations tests
 uv run --locked pytest
 ```
 
@@ -56,10 +59,14 @@ Use a dedicated database for integration testing. For example, start a temporary
 docker run --rm -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pulse -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=pulse_test postgres:17-alpine
 ```
 
-Once PostgreSQL is ready, run from `apps/api`:
+Once PostgreSQL is ready, run from `apps/api` to reproduce the API CI migration checks and PostgreSQL tests:
 
 ```sh
-PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test uv run --locked pytest
+export PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test
+export PULSE_API_DATABASE_URL="$PULSE_API_TEST_DATABASE_URL"
+uv run --locked alembic upgrade head
+uv run --locked alembic check
+uv run --locked pytest --require-postgres
 ```
 
-The test creates a randomly named schema, runs the migrations and drops only that schema. The test role needs permission to create schemas. Without `PULSE_API_TEST_DATABASE_URL`, pytest skips the integration test. Stop the temporary container with Ctrl+C when finished.
+The tests use separate, randomly named schemas for migrations and transactions, then drop those schemas. The test role needs permission to create schemas. With `--require-postgres`, a missing database URL fails the test. Without the flag, the PostgreSQL tests skip when the URL is unset. Stop the temporary container with Ctrl+C when finished.

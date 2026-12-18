@@ -31,11 +31,14 @@ uv run --locked uvicorn pulse_api.main:create_app --factory
 
 `GET http://127.0.0.1:8000/health` возвращает `200` и `{"status":"ok"}`. Это проверка доступности процесса API. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`. Переменная окружения `PULSE_API_TITLE` переопределяет заголовок API в OpenAPI. Для загрузки локального файла настроек используйте `uv run --locked --env-file ../../.env uvicorn pulse_api.main:create_app --factory`. Шаблон находится в `.env.example`.
 
+При настроенной `PULSE_API_DATABASE_URL` процесс API держит один пул соединений на время работы приложения. Синхронные обработчики с доступом к БД используют `Depends(get_database_session)`. Сессия закрывается после запроса, а изменяющая операция явно задаёт транзакцию через `with session.begin()` до первого обращения к БД в этой сессии. Без настройки БД такие обработчики возвращают `503`.
+
 Проверки из `apps/api`:
 
 ```sh
 uv run --locked ruff check .
 uv run --locked ruff format --check .
+uv run --locked pyright pulse_api migrations tests
 uv run --locked pytest
 ```
 
@@ -56,10 +59,14 @@ uv run --locked --env-file ../../.env alembic current
 docker run --rm -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pulse -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=pulse_test postgres:17-alpine
 ```
 
-После запуска PostgreSQL выполните из `apps/api`:
+После запуска PostgreSQL выполните из `apps/api`. Этот набор повторяет проверки миграций и тесты PostgreSQL из API CI:
 
 ```sh
-PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test uv run --locked pytest
+export PULSE_API_TEST_DATABASE_URL=postgresql+psycopg://pulse:local-only@127.0.0.1:55432/pulse_test
+export PULSE_API_DATABASE_URL="$PULSE_API_TEST_DATABASE_URL"
+uv run --locked alembic upgrade head
+uv run --locked alembic check
+uv run --locked pytest --require-postgres
 ```
 
-Тест создаёт случайно именованную схему, выполняет миграции и удаляет только эту схему. Тестовому пользователю нужно право создавать схемы. Без `PULSE_API_TEST_DATABASE_URL` интеграционный тест пропускается. Временный контейнер можно остановить через Ctrl+C после проверки.
+Тесты создают отдельные случайно именованные схемы для проверки миграций и транзакций и удаляют их после запуска. Тестовому пользователю нужно право создавать схемы. С флагом `--require-postgres` отсутствие строки подключения приводит к ошибке. Без флага тесты PostgreSQL пропускаются, если адрес не задан. Временный контейнер можно остановить через Ctrl+C после проверки.
