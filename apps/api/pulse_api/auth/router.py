@@ -10,7 +10,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, SecretStr
 from sqlalchemy.orm import Session
 
-from pulse_api.auth.models import AdminSession
 from pulse_api.auth.service import (
     active_session,
     create_session,
@@ -78,11 +77,12 @@ def require_token(credentials: Credentials) -> str:
 SessionToken = Annotated[str, Depends(require_token)]
 
 
-def require_admin(token_hash: SessionToken, db: Database) -> AdminSession:
-    session = active_session(db, token_hash)
-    if session is None:
-        raise unauthorized()
-    return session
+def require_admin(token_hash: SessionToken, db: Database) -> str:
+    with db.begin():
+        session = active_session(db, token_hash)
+        if session is None:
+            raise unauthorized()
+        return session.username
 
 
 @router.post("/login")
@@ -97,10 +97,10 @@ def login(body: LoginRequest, response: Response, db: Database) -> LoginResponse
 
 @router.get("/me")
 def me(
-    response: Response, admin: Annotated[AdminSession, Depends(require_admin)]
+    response: Response, username: Annotated[str, Depends(require_admin)]
 ) -> AdministratorResponse:
     response.headers["Cache-Control"] = "no-store"
-    return AdministratorResponse(username=admin.username)
+    return AdministratorResponse(username=username)
 
 
 @router.post("/logout", status_code=204)
