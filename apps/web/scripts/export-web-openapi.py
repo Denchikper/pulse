@@ -9,6 +9,7 @@ paths = {
     "/admin/v1/auth/login": "post",
     "/admin/v1/auth/logout": "post",
     "/admin/v1/devices": "get",
+    "/admin/v1/devices/summary": "get",
     "/admin/v1/devices/{device_id}": "get",
 }
 document = {

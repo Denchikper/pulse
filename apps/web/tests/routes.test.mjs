@@ -8,11 +8,11 @@ test("the root selects Russian", async () => {
   assert.match(response.headers.get("location") ?? "", /\/ru$/);
 });
 
-for (const [locale, other, title] of [
-  ["ru", "en", "Контроллеры"],
-  ["en", "ru", "Controllers"],
+for (const [locale, title] of [
+  ["ru", "Вход в Пульс"],
+  ["en", "Sign in to Pulse"],
 ]) {
-  test(`controller route renders in ${locale} and links to the same page in ${other}`, async () => {
+  test(`controller route renders in ${locale} with the standalone sign-in form`, async () => {
     const response = await fetch(`${base}/${locale}/controllers`);
     assert.equal(response.status, 200);
     const html = await response.text();
@@ -20,13 +20,17 @@ for (const [locale, other, title] of [
     assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`));
     assert.match(html, /autocomplete="current-password"/i);
     assert.doesNotMatch(html, /pulse_admin_session/);
-    const alternate = `/${other}/controllers`;
-    assert.ok(html.includes(`href="${alternate}"`));
-    const switched = await fetch(new URL(alternate, base));
-    assert.equal(switched.status, 200);
-    assert.match(await switched.text(), new RegExp(`<html[^>]+lang="${other}"`));
+    assert.match(html, /class="signal-auth"/);
   });
 }
+
+test("language selector is in settings", async () => {
+  const response = await fetch(`${base}/ru/settings`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<select[^>]+id="interface-language"/);
+  assert.match(html, /<option[^>]+value="en"/);
+});
 
 test("overview links to the controller section", async () => {
   const response = await fetch(`${base}/en`);

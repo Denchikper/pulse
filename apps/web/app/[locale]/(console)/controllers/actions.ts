@@ -21,7 +21,7 @@ export async function login(_previous: State, form: FormData): Promise<State> {
       secure: requiresSecureCookie(),
       sameSite: "strict",
       path: "/",
-      expires: new Date(session.expires_at),
+      ...(form.get("remember") === "on" ? { expires: new Date(session.expires_at) } : {}),
     });
     return {};
   } catch (error) {
