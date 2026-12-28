@@ -15,9 +15,12 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@radix-ui/react-slot": "^1.5.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "next-intl": "^4.17.4",
     "react": "19.3.1",

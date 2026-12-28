@@ -5,10 +5,7 @@ export function ControllerStatus({ status }: { status: Device["status"] }) {
   const t = useTranslations("controllers");
   const online = status === "online";
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium">
-      <span aria-hidden className={`size-2 rounded-full ${online ? "bg-emerald-600" : "bg-slate-400"}`} />
-      {t(status)}
-    </span>
+    <span className={`status ${online ? "green" : "red"}`}>{t(status)}</span>
   );
 }
 

@@ -23,7 +23,7 @@ export function ControllerRefresh() {
     <Button
       type="button"
       disabled={pending}
-      className="border border-border bg-white text-foreground hover:bg-muted"
+      className="button"
       onClick={() => startTransition(() => router.refresh())}
     >
       {t("refresh")}

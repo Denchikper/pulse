@@ -52,3 +52,17 @@ the tab is visible. Last-seen timestamps use UTC.
 After changing a FastAPI operation used by the console, run
 `pnpm generate:api` from `apps/web`. It regenerates client types from
 OpenAPI and requires uv.
+
+## Pulse Signal
+
+Утверждённый макет Pulse Signal определяет оболочку, таблицу и раскрываемую
+карточку. Тема переключается в верхней панели и сохраняется в браузере, язык меняется в «Настройках». Логотип и IBM Plex Sans/Mono
+поставляются с приложением. Метрики и фильтры Online/Offline используют
+реестр FastAPI. Разделы, для которых ещё нет рабочего сценария, отображаются
+в навигации без доступа. Поля группы и OTA пока не заполнены.
+
+The approved Pulse Signal reference defines the shell, table, and inline
+details. Switch the theme in the top bar and the language in Settings. The browser remembers the theme. The app bundles the original mark
+and IBM Plex Sans/Mono. Online/Offline metrics and filters use the FastAPI
+registry. Sections without an implemented workflow are disabled in navigation.
+Group and OTA values are currently unavailable.

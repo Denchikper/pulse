@@ -3,7 +3,20 @@
     "nav": "Основная навигация",
     "language": "Язык",
     "overview": "Обзор",
-    "controllers": "Контроллеры"
+    "controllers": "Контроллеры",
+    "brand": "Пульс",
+    "workspace": "Рабочее пространство",
+    "theme": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "infrastructure": "Инфраструктура",
+    "system": "Система",
+    "groups": "Группы",
+    "firmware": "Прошивки и OTA",
+    "configs": "Конфигурации",
+    "operations": "Операции",
+    "events": "События",
+    "settings": "Настройки"
   },
   "overview": {
     "title": "Обзор",
@@ -35,17 +48,50 @@
     "next": "Вперёд",
     "page": "Страница {page}",
     "online": "В сети",
-    "offline": "Не в сети",
+    "offline": "Нет связи",
     "back": "Все контроллеры",
     "missing": "Контроллер не найден",
     "identifier": "Идентификатор",
     "profile": "Профиль",
     "protocol": "Версия протокола",
-    "appliedRevision": "Применённая ревизия"
+    "appliedRevision": "Применённая ревизия",
+    "subtitle": "Управление зарегистрированными устройствами",
+    "total": "Всего",
+    "allControllers": "Все контроллеры",
+    "allStatuses": "Все статусы",
+    "group": "Группа",
+    "model": "Модель",
+    "link": "Связь",
+    "device": "Устройство",
+    "connection": "Соединение",
+    "configuration": "Конфигурация",
+    "collapse": "Свернуть детали",
+    "details": "Детали",
+    "detailsFor": "Детали {name}",
+    "shown": "Показано {count}",
+    "registrationUnavailable": "Регистрация недоступна в консоли"
   },
   "states": {
     "loading": "Загрузка…",
     "error": "Не удалось загрузить страницу.",
     "retry": "Повторить"
+  },
+  "settings": {
+    "title": "Настройки",
+    "subtitle": "Параметры рабочего пространства и сервера",
+    "general": "Общие",
+    "language": "Язык интерфейса"
+  },
+  "auth": {
+    "tagline": "Управление устройствами",
+    "headline": "Управление контроллерами",
+    "secureConnection": "Подключение по HTTPS",
+    "deployment": "Свой сервер / Открытый код",
+    "title": "Вход в Пульс",
+    "subtitle": "Введите данные своей учётной записи",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль",
+    "remember": "Запомнить меня",
+    "help": "Нужна помощь? Обратитесь к администратору."
   }
 }

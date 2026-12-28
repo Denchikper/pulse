@@ -47,6 +47,7 @@ export function signOut(token: string) {
 
 export function listDevices(token: string, query: NonNullable<List["parameters"]["query"]>) {
   const search = new URLSearchParams();
+  if (query.status) search.set("status", query.status);
   if (query.q) search.set("q", query.q);
   if (query.offset) search.set("offset", String(query.offset));
   if (query.limit) search.set("limit", String(query.limit));
@@ -61,4 +62,9 @@ export function getDevice(token: string, id: Detail["parameters"]["path"]["devic
     `/admin/v1/devices/${encodeURIComponent(id)}`,
     { token },
   );
+}
+
+export function summarizeDevices(token: string) {
+  type Summary = paths["/admin/v1/devices/summary"]["get"];
+  return request<Summary["responses"][200]["content"]["application/json"]>("/admin/v1/devices/summary", { token });
 }

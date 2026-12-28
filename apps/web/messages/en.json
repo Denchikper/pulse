@@ -3,7 +3,20 @@
     "nav": "Main navigation",
     "language": "Language",
     "overview": "Overview",
-    "controllers": "Controllers"
+    "controllers": "Controllers",
+    "brand": "Pulse",
+    "workspace": "Workspace",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "infrastructure": "Infrastructure",
+    "system": "System",
+    "groups": "Groups",
+    "firmware": "Firmware & OTA",
+    "configs": "Configurations",
+    "operations": "Operations",
+    "events": "Events",
+    "settings": "Settings"
   },
   "overview": {
     "title": "Overview",
@@ -41,11 +54,44 @@
     "identifier": "Identifier",
     "profile": "Profile",
     "protocol": "Protocol version",
-    "appliedRevision": "Applied revision"
+    "appliedRevision": "Applied revision",
+    "subtitle": "Manage registered devices",
+    "total": "Total",
+    "allControllers": "All controllers",
+    "allStatuses": "All statuses",
+    "group": "Group",
+    "model": "Model",
+    "link": "Last seen",
+    "device": "Device",
+    "connection": "Connection",
+    "configuration": "Configuration",
+    "collapse": "Collapse details",
+    "details": "Details",
+    "detailsFor": "Details for {name}",
+    "shown": "Showing {count}",
+    "registrationUnavailable": "Registration is not available in the console"
   },
   "states": {
     "loading": "Loading…",
     "error": "Could not load this page.",
     "retry": "Try again"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Workspace and server preferences",
+    "general": "General",
+    "language": "Interface language"
+  },
+  "auth": {
+    "tagline": "Device management",
+    "headline": "Controller management",
+    "secureConnection": "HTTPS connection",
+    "deployment": "Self-hosted / Open source",
+    "title": "Sign in to Pulse",
+    "subtitle": "Enter your account credentials",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "remember": "Remember me",
+    "help": "Need help? Contact your administrator."
   }
 }

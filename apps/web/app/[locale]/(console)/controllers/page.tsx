@@ -1,20 +1,25 @@
-import Form from "next/form";
+import { ChevronDown, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { ControllerFilters } from "@/components/controller-filters";
 import { ControllerRefresh } from "@/components/controller-refresh";
 import { ControllerSignIn, ControllerSignOut } from "@/components/controller-session";
 import { ControllerStatus, LastSeen } from "@/components/controller-status";
-import { Button } from "@/components/ui/button";
+import { SignalDeviceDetail } from "@/components/signal-device-detail";
 import { Link } from "@/i18n/navigation";
-import { ApiError, listDevices } from "@/lib/api/client";
+import { ApiError, listDevices, summarizeDevices } from "@/lib/api/client";
 import { readSession } from "@/lib/api/session";
 
 const PAGE_SIZE = 25;
 
-async function getDevices(q: string, page: number) {
+async function loadRegistry(q: string, page: number, status?: "online" | "offline") {
   const token = await readSession();
   if (!token) return null;
   try {
-    return await listDevices(token, { q, offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE + 1 });
+    const [devices, summary] = await Promise.all([
+      listDevices(token, { q, status, offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE + 1 }),
+      summarizeDevices(token),
+    ]);
+    return { devices, summary };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
@@ -24,92 +29,84 @@ async function getDevices(q: string, page: number) {
 export default async function ControllersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 128) : "";
   const number = typeof query.page === "string" ? Number(query.page) : 1;
   const page = Number.isSafeInteger(number) && number > 0 && number <= 10_000_000 ? number : 1;
+  const status = query.status === "online" || query.status === "offline" ? query.status : undefined;
   const t = await getTranslations("controllers");
-  const devices = await getDevices(q, page);
-  const title = <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>;
+  const registry = await loadRegistry(q, page, status);
 
-  if (!devices) return <section className="space-y-5">{title}<ControllerSignIn /></section>;
+  const heading = (
+    <div className="heading">
+      <div><h1>{t("title")}</h1><p className="sub">{t("subtitle")}</p></div>
+      {registry && <button className="button primary" disabled type="button" title={t("registrationUnavailable")}><Plus aria-hidden />{t("name")}</button>}
+    </div>
+  );
+  if (!registry) return <ControllerSignIn />;
 
-  const linkToPage = (index: number) => ({
+  const { devices, summary } = registry;
+  const shown = devices.slice(0, PAGE_SIZE);
+  const selected = query.device === undefined ? shown[0] : shown.find((device) => device.id === query.device);
+  const to = (index = page, device?: string) => ({
     pathname: "/controllers",
-    query: { ...(q ? { q } : {}), ...(index !== 1 ? { page: index } : {}) },
+    query: { ...(q ? { q } : {}), ...(status ? { status } : {}), ...(index !== 1 ? { page: index } : {}), ...(device ? { device } : {}) },
   });
 
   return (
-    <section className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        {title}
-        <ControllerSignOut />
-      </header>
-
-      <div className="rounded-lg border border-border bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <Form action="" className="flex min-w-0 flex-wrap items-end gap-2">
-            <label className="block min-w-0 space-y-1 text-sm font-medium">
-              <span>{t("searchLabel")}</span>
-              <input
-                key={q}
-                name="q"
-                type="search"
-                defaultValue={q}
-                maxLength={128}
-                placeholder={t("searchHint")}
-                className="h-10 w-full rounded-md border border-border px-3 text-sm sm:w-60"
-              />
-            </label>
-            <Button type="submit">{t("search")}</Button>
-          </Form>
-          <ControllerRefresh />
+    <>
+      {heading}
+      <div className="metrics">
+        <div className="metric"><b>{summary.total}</b><span>{t("total")}</span></div>
+        <div className="metric"><b className="green">{summary.online}</b><span>{t("online")}</span></div>
+        <div className="metric"><b className="red">{summary.offline}</b><span>{t("offline")}</span></div>
+        <div className="metric"><b className="amber" title={t("unreported")}>–</b><span>OTA</span></div>
+      </div>
+      <section className="workspace">
+        <div className="toolbar">
+          <h2>{t("allControllers")}</h2>
+          <ControllerFilters q={q} status={status ?? ""} />
         </div>
-
-        {devices.length ? (
-          <table aria-label={t("title")} className="w-full table-fixed border-collapse border-t border-border text-left text-sm">
-            <thead className="bg-background text-xs text-slate-700">
-              <tr>
-                <th scope="col" className="w-7/12 px-4 py-3 sm:w-auto">{t("name")}</th>
-                <th scope="col" className="px-4 py-3 sm:w-28">{t("status")}</th>
-                <th scope="col" className="hidden px-4 py-3 sm:table-cell sm:w-28">{t("firmware")}</th>
-                <th scope="col" className="hidden px-4 py-3 md:table-cell md:w-44">{t("lastSeen")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {devices.slice(0, PAGE_SIZE).map((device) => (
-                <tr key={device.id}>
-                  <th scope="row" className="px-4 py-3 font-normal">
-                    <Link href={`/controllers/${device.id}`} className="break-all font-semibold text-primary hover:underline">
+        <div className="table-wrap">
+          <table aria-label={t("title")}>
+            <thead><tr>
+              {(["name", "group", "model", "firmware", "link", "status"] as const).map((field) => <th scope="col" key={field}>{t(field)}</th>)}
+              <th scope="col" aria-label={t("details")} />
+            </tr></thead>
+            <tbody>
+              {shown.map((device) => (
+                <tr key={device.id} className={selected?.id === device.id ? "selected" : undefined}>
+                  <td className="mono">
+                    <Link href={selected?.id === device.id ? to(page, "closed") : to(page, device.id)} className="row-btn" scroll={false} aria-expanded={selected?.id === device.id}>
                       {device.label}
                     </Link>
-                    <div className="mt-0.5 break-all text-xs text-slate-600">{device.identifier}</div>
-                  </th>
-                  <td className="px-4 py-3"><ControllerStatus status={device.status} /></td>
-                  <td className="hidden break-all px-4 py-3 sm:table-cell">{device.firmware_version ?? t("unreported")}</td>
-                  <td className="hidden px-4 py-3 tabular-nums md:table-cell"><LastSeen value={device.last_seen} /></td>
+                    {device.label !== device.identifier && <span className="row-secondary">{device.identifier}</span>}
+                  </td>
+                  <td className="muted" title={t("unreported")}>–</td>
+                  <td className="mono">{device.model ?? "–"}</td>
+                  <td className="mono">{device.firmware_version ?? "–"}</td>
+                  <td className="mono"><LastSeen value={device.last_seen} /></td>
+                  <td><ControllerStatus status={device.status} /></td>
+                  <td className="muted"><Link aria-label={t("detailsFor", { name: device.label })} href={to(page, device.id)} scroll={false}><ChevronDown aria-hidden /></Link></td>
                 </tr>
               ))}
+              {!shown.length && <tr><td colSpan={7} className="empty">{q || status ? t("noMatches") : page > 1 ? t("emptyPage") : t("empty")}</td></tr>}
             </tbody>
           </table>
-        ) : (
-          <p role="status" className="border-t border-border px-4 py-8 text-sm text-slate-700">
-            {q ? t("noMatches") : page > 1 ? t("emptyPage") : t("empty")}
-          </p>
-        )}
-
-        {(page > 1 || devices.length > PAGE_SIZE) && (
-          <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm">
-            <span>{t("page", { page })}</span>
-            <div className="flex gap-4">
-              {page > 1 && <Link href={linkToPage(page - 1)} className="font-medium text-primary underline">{t("previous")}</Link>}
-              {devices.length > PAGE_SIZE && <Link href={linkToPage(page + 1)} className="font-medium text-primary underline">{t("next")}</Link>}
-            </div>
+        </div>
+        <div className="foot">
+          <span>{t("shown", { count: shown.length })}</span>
+          <nav aria-label={t("pagination")} className="flex items-center gap-3">
+            {page > 1 && <Link href={to(page - 1)}>{t("previous")}</Link>}
+            <span className="mono">{page}{!q && !status ? ` / ${Math.max(1, Math.ceil(summary.total / PAGE_SIZE))}` : ""}</span>
+            {devices.length > PAGE_SIZE && <Link href={to(page + 1)}>{t("next")}</Link>}
           </nav>
-        )}
-      </div>
-    </section>
+        </div>
+      </section>
+      {selected && <SignalDeviceDetail device={selected} close={to(page, "closed")} />}
+      <div className="flex gap-2 pt-3"><ControllerRefresh /><ControllerSignOut /></div>
+    </>
   );
 }

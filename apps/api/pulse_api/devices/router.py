@@ -1,16 +1,16 @@
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, StringConstraints, computed_field
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from pulse_api.auth.router import require_admin
 from pulse_api.database import get_database_session
-from pulse_api.devices.heartbeat import Status, availability
+from pulse_api.devices.heartbeat import OFFLINE_AFTER, Status, availability
 from pulse_api.devices.models import Device, DeviceProfile
 from pulse_api.devices.service import ProfileNotFound, create_device
 
@@ -62,6 +62,7 @@ class DeviceRead(DeviceInput):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    model: str | None = None
     last_seen: datetime | None
     firmware_version: str | None
     protocol_version: int | None
@@ -73,6 +74,23 @@ class DeviceRead(DeviceInput):
     @property
     def status(self) -> Status:
         return availability(self.last_seen, datetime.now(UTC))
+
+
+class DeviceSummary(BaseModel):
+    total: int
+    online: int
+    offline: int
+
+
+def describe_device(db: Session, device: Device) -> DeviceRead:
+    profile = db.get(DeviceProfile, device.profile_code)
+    return DeviceRead.model_validate(device).model_copy(
+        update={"model": profile.model if profile else None}
+    )
+
+
+def online_at(now: datetime):
+    return Device.last_seen > now - OFFLINE_AFTER
 
 
 @router.post("/device-profiles", status_code=201)
@@ -112,7 +130,7 @@ def add_device(data: DeviceInput, db: Database) -> DeviceRead:
             )
             if device is None:
                 raise HTTPException(409, "Device identifier already exists")
-            return DeviceRead.model_validate(device)
+            return describe_device(db, device)
     except ProfileNotFound:
         raise HTTPException(404, "Device profile not found") from None
 
@@ -123,8 +141,9 @@ def list_devices(
     offset: Offset = 0,
     limit: Limit = 50,
     q: Annotated[str, Query(max_length=128)] = "",
+    status: Literal["online", "offline"] | None = None,
 ) -> list[DeviceRead]:
-    query = select(Device)
+    query = select(Device, DeviceProfile.model).join(DeviceProfile)
     if term := q.strip():
         query = query.where(
             or_(
@@ -132,8 +151,26 @@ def list_devices(
                 Device.label.icontains(term, autoescape=True),
             )
         )
-    devices = db.scalars(query.order_by(Device.identifier).offset(offset).limit(limit))
-    return [DeviceRead.model_validate(device) for device in devices]
+    online = online_at(datetime.now(UTC))
+    if status == "online":
+        query = query.where(online)
+    elif status == "offline":
+        query = query.where(or_(Device.last_seen.is_(None), ~online))
+    rows = db.execute(query.order_by(Device.identifier).offset(offset).limit(limit))
+    return [
+        DeviceRead.model_validate(device).model_copy(update={"model": model})
+        for device, model in rows
+    ]
+
+
+@router.get("/devices/summary")
+def summarize_devices(db: Database) -> DeviceSummary:
+    total, online = db.execute(
+        select(
+            func.count(), func.count().filter(online_at(datetime.now(UTC)))
+        ).select_from(Device)
+    ).one()
+    return DeviceSummary(total=total, online=online, offline=total - online)
 
 
 @router.get("/devices/{device_id}")
@@ -141,7 +178,7 @@ def get_device(device_id: UUID, db: Database) -> DeviceRead:
     device = db.get(Device, device_id)
     if device is None:
         raise HTTPException(404, "Device not found")
-    return DeviceRead.model_validate(device)
+    return describe_device(db, device)
 
 
 @router.put("/devices/{device_id}")
@@ -154,4 +191,4 @@ def update_device(device_id: UUID, data: DeviceDetails, db: Database) -> DeviceR
             raise HTTPException(404, "Device profile not found")
         device.label = data.label
         device.profile_code = data.profile_code
-        return DeviceRead.model_validate(device)
+        return describe_device(db, device)
