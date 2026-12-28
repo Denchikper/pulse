@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse — Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--fg:#13212c;--mut:#566976;--line:#c9d5dd;--card:#fff;--acc:#0670a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d141a;--fg:#e4edf3;--mut:#90a3b1;--line:#263642;--card:#131d25;--acc:#4cc2f1}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d141a;--fg:#e4edf3;--mut:#90a3b1;--line:#263642;--card:#131d25;--acc:#4cc2f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 18px 60px}
+nav{display:flex;gap:8px;justify-content:flex-end}
+button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+a{color:var(--acc)}
+h1{font-size:44px;margin:24px 0 0;letter-spacing:-.02em}
+p{color:var(--mut);margin:6px 0}
+svg{width:100%;height:44px;color:var(--acc);margin:12px 0}
+.mono{font:13px 'IBM Plex Mono',monospace}
+ol{list-style:none;margin:28px 0;padding:0}
+li.m{position:relative;padding:0 0 30px 30px;border-left:2px solid var(--line)}
+li.m:last-child{border-color:transparent}
+li.m:before{content:"";position:absolute;left:-8px;top:4px;width:10px;height:10px;border:2px solid var(--acc);border-radius:50%;background:var(--bg)}
+li.done:before{background:var(--acc)}
+li.now:before{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent)}
+h2{font-size:19px;margin:2px 0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.box ul{margin:0;padding-left:18px}
+progress{width:100%;height:5px;accent-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<nav><button id="lang"></button><button id="theme"></button></nav>
+<h1>Pulse</h1>
+<p id="sub"></p>
+<svg viewBox="0 0 700 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24H250l14-6 14 6h22l12-20 18 36 14-22 10 6h346" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<p class="mono" id="meta"></p>
+<ol id="list"></ol>
+<p><a href="https://github.com/Denchikper/pulse">GitHub</a> · <a href="https://github.com/Denchikper/pulse/releases" id="rel"></a></p>
+</main>
+<script>
+// Только публичные данные: правьте этот список вручную
+const UPDATED="2026-12-28";
+const M=[
+["v0.1","done_or_now",12,13,["Основа","Foundation"],[["Архитектура и Device Protocol v1","Architecture and Device Protocol v1"],["FastAPI, PostgreSQL, Docker Compose","FastAPI, PostgreSQL, Docker Compose"],["Авторизация, интерфейс RU/EN","Authentication, RU/EN interface"]]],
+["v0.2","now",5,15,["Первое устройство","First device"],[["Готово: реестр, регистрация, heartbeat API","Done: registry, enrollment, heartbeat API"],["Прошивка WT32-ETH01: Ethernet, DS18B20, /metrics","WT32-ETH01 firmware: Ethernet, DS18B20, /metrics"],["TLS в локальной сети","TLS on local networks"],["Переход веб-интерфейса на React + Vite","Web interface moves to React + Vite"]]],
+["v0.3","next",0,1,["Обновление прошивок","Firmware updates"],[["Подписанные OTA с откатом","Signed OTA with rollback"],["Поэтапные кампании обновлений","Staged update campaigns"]]],
+["v0.4","later",0,0,["Управление устройствами","Device management"],[["Группы и профили","Groups and profiles"],["Версии конфигураций, диагностика","Configuration versions, diagnostics"]]],
+["v0.5","later",0,0,["Production Beta","Production beta"],[["Пилот, безопасность, резервные копии","Pilot, security, backups"]]],
+["v1.0","later",0,4,["Публичный релиз","Public release"],[["Документация RU/EN, инструкции","RU/EN documentation and guides"],["Автообновление roadmap","Automated roadmap sync"]]]
+];
+const $=id=>document.getElementById(id),root=document.documentElement;
+let l=navigator.language.startsWith("ru")?0:1;
+function draw(){
+  root.lang=l?"en":"ru";
+  $("lang").textContent=l?"Русский":"English";
+  $("theme").textContent=l?"Theme":"Тема";
+  $("sub").textContent=l?"Self-hosted IoT fleet management. Where the project is heading.":"Self-hosted управление парком IoT-контроллеров. Куда движется проект.";
+  $("meta").textContent=(l?"Updated ":"Обновлено ")+UPDATED;
+  $("rel").textContent=l?"Releases":"Релизы";
+  const S={done_or_now:["Почти готово","Almost done"],now:["Сейчас","Now"],next:["Дальше","Next"],later:["Позже","Later"]};
+  $("list").innerHTML=M.map(([v,s,d,t,name,items])=>`<li class="m ${s==="now"?"now":s==="done_or_now"?"done":""}">
+  <div class="mono">${v} · ${S[s][l]}</div><h2>${name[l]}</h2>
+  <div class="box"><ul>${items.map(i=>`<li>${i[l]}</li>`).join("")}</ul>
+  ${d?`<progress max="${t}" value="${d}"></progress><div class="mono">${d} / ${t} ${l?"tasks":"задач"}</div>`:""}</div></li>`).join("");
+}
+$("lang").onclick=()=>{l=1-l;draw()};
+$("theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark"};
+draw();
+</script>
+</body>
+</html>
