@@ -1,0 +1,33 @@
+name: Firmware CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: ESP32 firmware build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: espressif/idf:v5.4.3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build firmware
+        shell: bash
+        working-directory: firmware
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py build
