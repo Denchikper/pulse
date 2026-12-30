@@ -1,0 +1,4 @@
+#pragma once
+
+#define PULSE_BOARD_NAME "WT32-ETH01"
+#define PULSE_BOARD_MIN_FLASH_BYTES (4U * 1024U * 1024U)
