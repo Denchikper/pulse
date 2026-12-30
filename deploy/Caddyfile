@@ -4,6 +4,8 @@
 		expression `{http.request.scheme} == "http"`
 	}
 
+	@console path /ru /en /ru/settings /en/settings /ru/controllers /en/controllers /ru/controllers/* /en/controllers/*
+
 	route {
 		respond @plaintextDevice 403
 
@@ -12,7 +14,10 @@
 		}
 
 		handle {
-			reverse_proxy web:3000
+			root * /srv
+			redir / /ru 302
+			rewrite @console /index.html
+			file_server
 		}
 	}
 }

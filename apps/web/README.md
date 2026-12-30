@@ -1,68 +1,21 @@
 # Pulse Web
 
-## Русский
+## Разработка
 
-Из `apps/web` с Node.js 24 и pnpm 10.34.6 выполните
-`pnpm install --frozen-lockfile` и `pnpm dev`. Откройте
-`http://localhost:3000`. Разделы «Обзор» и «Контроллеры» доступны на русском
-и английском. Переключатель языка сохраняет текущий раздел.
+Нужны Node.js 24 и pnpm из `package.json`. Из каталога `apps/web`:
 
-Проверки: `pnpm lint`, `pnpm typecheck`, `pnpm build`. Запустите
-`pnpm start` в отдельном терминале и выполните `pnpm test`.
-Для другого адреса задайте `PULSE_WEB_URL`.
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## English
+Консоль доступна на `http://localhost:3000`. Vite проксирует `/api` в локальный FastAPI (`http://127.0.0.1:8000` по умолчанию, переопределяется через `PULSE_WEB_API_URL`). В Compose Caddy раздаёт `dist` и проксирует API на том же origin.
 
-From `apps/web`, use Node.js 24 and pnpm 10.34.6. Run
-`pnpm install --frozen-lockfile`, then `pnpm dev`, and open
-`http://localhost:3000`. Overview and Controllers are available in Russian
-and English. The language switcher keeps the current section.
+`pnpm generate:api` обновляет типы клиента из FastAPI OpenAPI. Для проверки выполните `pnpm lint`, `pnpm typecheck`, `pnpm build` и `pnpm test`.
 
-Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. Start `pnpm start`
-in another terminal, then run `pnpm test`. Set `PULSE_WEB_URL` to test
-a different address.
+## Development
 
-## Реестр контроллеров
+Use Node.js 24 and the pnpm version in `package.json`. From `apps/web`, run `corepack enable`, `pnpm install --frozen-lockfile`, and `pnpm dev`. The console runs at `http://localhost:3000`. Vite proxies `/api` to FastAPI at `http://127.0.0.1:8000` by default. Override the target with `PULSE_WEB_API_URL`. In Compose, Caddy serves `dist` and proxies the API on the same origin.
 
-В Compose веб-приложение обращается к FastAPI внутри сети. При локальной
-разработке запустите API отдельно. По умолчанию Web использует
-`http://127.0.0.1:8000`. Другой адрес задайте через `PULSE_WEB_API_URL`.
-Примените миграции и создайте администратора по [инструкции API](../../docs/README.md#доступ-администратора).
-
-Войдите на странице «Контроллеры». Поиск по имени и идентификатору работает
-по всему реестру. Список и карточка обновляются каждые 15 секунд, пока
-вкладка видима. Время последнего сигнала показывается в UTC.
-
-После изменения используемых маршрутов FastAPI запустите
-`pnpm generate:api` из `apps/web`. Команда берёт схемы из OpenAPI
-и обновляет типы клиента. Для неё нужен uv.
-
-## Controller registry
-
-With Compose, the web app connects to FastAPI on the internal network.
-For local development, start the API separately. The web app defaults to
-`http://127.0.0.1:8000`. Set `PULSE_WEB_API_URL` to use another address.
-Apply migrations and create an administrator using the
-[API guide](../../docs/README.en.md#administrator-access).
-
-Sign in on the Controllers page. Search covers names and identifiers
-across the registry. The list and details refresh every 15 seconds while
-the tab is visible. Last-seen timestamps use UTC.
-
-After changing a FastAPI operation used by the console, run
-`pnpm generate:api` from `apps/web`. It regenerates client types from
-OpenAPI and requires uv.
-
-## Pulse Signal
-
-Утверждённый макет Pulse Signal определяет оболочку, таблицу и раскрываемую
-карточку. Тема переключается в верхней панели и сохраняется в браузере, язык меняется в «Настройках». Логотип и IBM Plex Sans/Mono
-поставляются с приложением. Метрики и фильтры Online/Offline используют
-реестр FastAPI. Разделы, для которых ещё нет рабочего сценария, отображаются
-в навигации без доступа. Поля группы и OTA пока не заполнены.
-
-The approved Pulse Signal reference defines the shell, table, and inline
-details. Switch the theme in the top bar and the language in Settings. The browser remembers the theme. The app bundles the original mark
-and IBM Plex Sans/Mono. Online/Offline metrics and filters use the FastAPI
-registry. Sections without an implemented workflow are disabled in navigation.
-Group and OTA values are currently unavailable.
+Run `pnpm generate:api` to regenerate the client types from FastAPI's OpenAPI. Verify with `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `pnpm test`.

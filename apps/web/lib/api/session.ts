@@ -1,15 +1,28 @@
-import "server-only";
+import { ApiError, signIn, signOut } from "@/lib/api/client";
 
-import { cookies } from "next/headers";
+type State = { error?: "credentials" | "unavailable" };
 
-export const sessionCookie = "pulse_admin_session";
+export async function login(_previous: State, form: FormData): Promise<State> {
+  const username = form.get("username");
+  const password = form.get("password");
+  if (typeof username !== "string" || typeof password !== "string" || !username || !password ||
+      username.length > 64 || password.length > 256) {
+    return { error: "credentials" };
+  }
 
-export async function readSession() {
-  return (await cookies()).get(sessionCookie)?.value;
+  try {
+    await signIn({ username, password, remember: form.get("remember") === "on" });
+    return {};
+  } catch (error) {
+    return { error: error instanceof ApiError && error.status === 401 ? "credentials" : "unavailable" };
+  }
 }
 
-export function requiresSecureCookie() {
-  const site = process.env.PULSE_SITE_ADDRESS;
-  const localHttp = site === "http://localhost" || site === "http://127.0.0.1";
-  return process.env.NODE_ENV === "production" && !localHttp;
+export async function logout(): Promise<State> {
+  try {
+    await signOut();
+    return {};
+  } catch {
+    return { error: "unavailable" };
+  }
 }

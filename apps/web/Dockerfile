@@ -1,17 +1,10 @@
 FROM node:24-slim AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm install --global pnpm@10.34.6
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN PULSE_WEB_STANDALONE=1 pnpm build
+RUN pnpm build
 
-FROM node:24-slim
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0
-COPY --from=build --chown=node:node /app/.next/standalone ./
-COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/public ./public
-USER node
-CMD ["node", "server.js"]
+FROM caddy:2-alpine
+COPY --from=build /app/dist /srv

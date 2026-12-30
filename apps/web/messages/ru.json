@@ -46,7 +46,7 @@
     "pagination": "Страницы списка контроллеров",
     "previous": "Назад",
     "next": "Вперёд",
-    "page": "Страница {page}",
+    "page": "Страница {{page}}",
     "online": "В сети",
     "offline": "Нет связи",
     "back": "Все контроллеры",
@@ -67,8 +67,8 @@
     "configuration": "Конфигурация",
     "collapse": "Свернуть детали",
     "details": "Детали",
-    "detailsFor": "Детали {name}",
-    "shown": "Показано {count}",
+    "detailsFor": "Детали {{name}}",
+    "shown": "Показано {{count}}",
     "registrationUnavailable": "Регистрация недоступна в консоли"
   },
   "states": {

@@ -46,7 +46,7 @@
     "pagination": "Controller pages",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page}",
+    "page": "Page {{page}}",
     "online": "Online",
     "offline": "Offline",
     "back": "All controllers",
@@ -67,8 +67,8 @@
     "configuration": "Configuration",
     "collapse": "Collapse details",
     "details": "Details",
-    "detailsFor": "Details for {name}",
-    "shown": "Showing {count}",
+    "detailsFor": "Details for {{name}}",
+    "shown": "Showing {{count}}",
     "registrationUnavailable": "Registration is not available in the console"
   },
   "states": {

@@ -1,10 +1,11 @@
 *
 !package.json
 !pnpm-lock.yaml
-!next.config.ts
+!index.html
+!main.tsx
+!vite.config.ts
 !postcss.config.mjs
 !tsconfig.json
-!proxy.ts
 !app/
 !app/**
 !components/
@@ -15,5 +16,7 @@
 !lib/**
 !messages/
 !messages/**
+!pages/
+!pages/**
 !public/
 !public/**

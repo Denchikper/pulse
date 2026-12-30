@@ -1,7 +1,7 @@
-import { defineRouting } from "next-intl/routing";
+export const routing = { locales: ["ru", "en"], defaultLocale: "ru" } as const;
 
-export const routing = defineRouting({
-  locales: ["ru", "en"],
-  defaultLocale: "ru",
-  localeDetection: false,
-});
+export type Locale = typeof routing.locales[number];
+
+export function isLocale(value: string | undefined): value is Locale {
+  return value === "ru" || value === "en";
+}

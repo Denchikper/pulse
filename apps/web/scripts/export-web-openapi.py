@@ -6,8 +6,9 @@ from pulse_api.main import create_app
 
 source = create_app().openapi()
 paths = {
-    "/admin/v1/auth/login": "post",
-    "/admin/v1/auth/logout": "post",
+    "/admin/v1/auth/browser/login": "post",
+    "/admin/v1/auth/browser/logout": "post",
+    "/admin/v1/auth/me": "get",
     "/admin/v1/devices": "get",
     "/admin/v1/devices/summary": "get",
     "/admin/v1/devices/{device_id}": "get",

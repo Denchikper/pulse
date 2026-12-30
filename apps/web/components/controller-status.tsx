@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "@/i18n";
 import type { Device } from "@/lib/api/client";
 
 export function ControllerStatus({ status }: { status: Device["status"] }) {
@@ -10,8 +10,8 @@ export function ControllerStatus({ status }: { status: Device["status"] }) {
 }
 
 export function LastSeen({ value }: { value: Device["last_seen"] }) {
-  const format = useFormatter();
+  const locale = useLocale();
   const t = useTranslations("controllers");
   if (!value) return t("neverSeen");
-  return <time dateTime={value}>{format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</time>;
+  return <time dateTime={value}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value))}</time>;
 }

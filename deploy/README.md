@@ -15,7 +15,7 @@ curl -fsS http://localhost:8080/api/health
 
 Интерфейс доступен на http://localhost:8080. Перед запуском API Compose
 дожидается готовности PostgreSQL и применяет миграции Alembic. Порты БД,
-Web и API доступны внутри сети Compose. Caddy публикует интерфейс и API.
+API доступен внутри сети Compose. Caddy раздаёт статическую сборку веба и проксирует API.
 
 Для публичного TLS направьте DNS на сервер, откройте TCP 80 и 443 и задайте
 `PULSE_SITE_ADDRESS=pulse.example.org`, `PULSE_BIND_IP=0.0.0.0`,
@@ -40,8 +40,7 @@ curl -fsS http://localhost:8080/api/health
 ```
 
 Open http://localhost:8080. Compose waits for PostgreSQL and applies
-Alembic migrations before starting the API. Database, web, and API ports
-stay inside the Compose network. Caddy exposes the UI and API.
+Alembic migrations before starting the API. Database and API ports stay inside the Compose network. Caddy serves the static web build and proxies the API.
 
 For public TLS, point DNS at the server, open TCP ports 80 and 443, and
 set `PULSE_SITE_ADDRESS=pulse.example.org`, `PULSE_BIND_IP=0.0.0.0`,

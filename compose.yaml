@@ -2,6 +2,7 @@ x-api: &api
   image: pulse-api:local
   build: ./apps/api
   environment:
+    PULSE_SITE_ADDRESS: ${PULSE_SITE_ADDRESS:-http://localhost}
     PULSE_API_DATABASE_URL: postgresql+psycopg://pulse:${PULSE_DB_PASSWORD:?Set PULSE_DB_PASSWORD in .env}@db:5432/pulse
 
 services:
@@ -39,20 +40,8 @@ services:
       retries: 6
     restart: unless-stopped
 
-  web:
-    build: ./apps/web
-    environment:
-      PULSE_WEB_API_URL: http://api:8000
-      PULSE_SITE_ADDRESS: ${PULSE_SITE_ADDRESS:-http://localhost}
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ru').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-    restart: unless-stopped
-
   caddy:
-    image: caddy:2-alpine
+    build: ./apps/web
     environment:
       PULSE_SITE_ADDRESS: ${PULSE_SITE_ADDRESS:-http://localhost}
     ports:
@@ -64,8 +53,6 @@ services:
       - caddy_config:/config
     depends_on:
       api:
-        condition: service_healthy
-      web:
         condition: service_healthy
     restart: unless-stopped
 

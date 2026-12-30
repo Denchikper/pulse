@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/admin/v1/auth/login": {
+    "/admin/v1/auth/browser/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,15 +13,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login */
-        post: operations["login_admin_v1_auth_login_post"];
+        /** Browser Login */
+        post: operations["browser_login_admin_v1_auth_browser_login_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/v1/auth/logout": {
+    "/admin/v1/auth/browser/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -30,8 +30,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
-        post: operations["logout_admin_v1_auth_logout_post"];
+        /** Browser Logout */
+        post: operations["browser_logout_admin_v1_auth_browser_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_admin_v1_auth_me_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -93,8 +110,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** LoginRequest */
-        LoginRequest: {
+        /** BrowserLoginRequest */
+        BrowserLoginRequest: {
             /** Username */
             username: string;
             /**
@@ -102,22 +119,11 @@ export interface components {
              * Format: password
              */
             password: string;
-        };
-        /** LoginResponse */
-        LoginResponse: {
-            /** Access Token */
-            access_token: string;
             /**
-             * Token Type
-             * @default bearer
-             * @constant
+             * Remember
+             * @default false
              */
-            token_type: "bearer";
-            /**
-             * Expires At
-             * Format: date-time
-             */
-            expires_at: string;
+            remember: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -136,6 +142,11 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** AdministratorResponse */
+        AdministratorResponse: {
+            /** Username */
+            username: string;
         };
         /** DeviceRead */
         DeviceRead: {
@@ -188,7 +199,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    login_admin_v1_auth_login_post: {
+    browser_login_admin_v1_auth_browser_login_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -197,18 +208,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginRequest"];
+                "application/json": components["schemas"]["BrowserLoginRequest"];
             };
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -221,7 +230,7 @@ export interface operations {
             };
         };
     };
-    logout_admin_v1_auth_logout_post: {
+    browser_logout_admin_v1_auth_browser_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -236,6 +245,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_admin_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdministratorResponse"];
+                };
             };
         };
     };
