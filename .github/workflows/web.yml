@@ -41,3 +41,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+      - name: Smoke test through Caddy
+        run: sh tests/caddy-smoke.sh

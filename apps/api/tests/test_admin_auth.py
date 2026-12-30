@@ -103,10 +103,14 @@ def test_browser_session_is_cookie_only_and_revoked(auth_engine: Engine):
     credentials = {"username": "operator", "password": PASSWORD, "remember": True}
     console = {"X-Pulse-Console": "1"}
     with TestClient(create_app(), base_url="https://testserver") as client:
-        assert client.post(f"{PREFIX}/browser/login", json=credentials).status_code == 403
+        assert (
+            client.post(f"{PREFIX}/browser/login", json=credentials).status_code == 403
+        )
         assert client.get(f"{PREFIX}/me", headers=console).status_code == 401
 
-        login = client.post(f"{PREFIX}/browser/login", json=credentials, headers=console)
+        login = client.post(
+            f"{PREFIX}/browser/login", json=credentials, headers=console
+        )
         assert login.status_code == 204
         assert not login.content
         cookie = login.headers["set-cookie"]
@@ -115,10 +119,14 @@ def test_browser_session_is_cookie_only_and_revoked(auth_engine: Engine):
         token = client.cookies["pulse_admin_session"]
 
         assert client.get(f"{PREFIX}/me").status_code == 401
-        assert client.get(f"{PREFIX}/me", headers=console).json() == {"username": "operator"}
+        assert client.get(f"{PREFIX}/me", headers=console).json() == {
+            "username": "operator"
+        }
         assert client.post(f"{PREFIX}/logout", headers=console).status_code == 401
         assert client.post(f"{PREFIX}/browser/logout").status_code == 403
-        assert client.post(f"{PREFIX}/browser/logout", headers=console).status_code == 204
+        assert (
+            client.post(f"{PREFIX}/browser/logout", headers=console).status_code == 204
+        )
         assert "pulse_admin_session" not in client.cookies
         bearer = {"Authorization": f"Bearer {token}"}
         assert client.get(f"{PREFIX}/me", headers=bearer).status_code == 401

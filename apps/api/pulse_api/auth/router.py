@@ -130,12 +130,19 @@ def require_browser_request(request: Request) -> None:
         raise HTTPException(status_code=403, detail="Invalid console request")
 
 
-@router.post("/browser/login", status_code=204, dependencies=[Depends(require_browser_request)])
-def browser_login(body: BrowserLoginRequest, request: Request, db: Database) -> Response:
+@router.post(
+    "/browser/login", status_code=204, dependencies=[Depends(require_browser_request)]
+)
+def browser_login(
+    body: BrowserLoginRequest, request: Request, db: Database
+) -> Response:
     response = Response(status_code=204)
     session = login(body, response, db)
     site = os.environ.get("PULSE_SITE_ADDRESS", "http://localhost")
-    secure = request.url.scheme == "https" or site not in ("http://localhost", "http://127.0.0.1")
+    secure = request.url.scheme == "https" or site not in (
+        "http://localhost",
+        "http://127.0.0.1",
+    )
     response.set_cookie(
         _BROWSER_COOKIE,
         session.access_token,
@@ -147,7 +154,9 @@ def browser_login(body: BrowserLoginRequest, request: Request, db: Database) -> 
     return response
 
 
-@router.post("/browser/logout", status_code=204, dependencies=[Depends(require_browser_request)])
+@router.post(
+    "/browser/logout", status_code=204, dependencies=[Depends(require_browser_request)]
+)
 def browser_logout(request: Request, db: Database) -> Response:
     token = request.cookies.get(_BROWSER_COOKIE)
     if token and re.fullmatch(r"[A-Za-z0-9_-]{43}", token):

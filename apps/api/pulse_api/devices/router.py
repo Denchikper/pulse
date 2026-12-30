@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints, computed_field
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
@@ -135,7 +135,11 @@ def add_device(data: DeviceInput, db: Database) -> DeviceRead:
         raise HTTPException(404, "Device profile not found") from None
 
 
-@router.get("/devices")
+def prevent_registry_caching(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"
+
+
+@router.get("/devices", dependencies=[Depends(prevent_registry_caching)])
 def list_devices(
     db: Database,
     offset: Offset = 0,
@@ -163,7 +167,7 @@ def list_devices(
     ]
 
 
-@router.get("/devices/summary")
+@router.get("/devices/summary", dependencies=[Depends(prevent_registry_caching)])
 def summarize_devices(db: Database) -> DeviceSummary:
     total, online = db.execute(
         select(
@@ -173,7 +177,7 @@ def summarize_devices(db: Database) -> DeviceSummary:
     return DeviceSummary(total=total, online=online, offline=total - online)
 
 
-@router.get("/devices/{device_id}")
+@router.get("/devices/{device_id}", dependencies=[Depends(prevent_registry_caching)])
 def get_device(device_id: UUID, db: Database) -> DeviceRead:
     device = db.get(Device, device_id)
     if device is None:
