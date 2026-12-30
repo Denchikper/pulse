@@ -4,6 +4,8 @@
 
 The profile targets an ESP32 with 4 MiB of SPI flash (DIO, 40 MHz). The partition table includes NVS, OTA metadata, and two 1920 KiB application slots. The bootloader starts `ota_0` when the OTA metadata is empty.
 
+The bootloader supports application rollback. When OTA is implemented, a new version must confirm successful startup after its self-check.
+
 ## Build
 
 In an ESP-IDF v5.4.3 environment, run from `firmware/`:
