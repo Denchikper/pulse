@@ -4,7 +4,7 @@
 
 Pulse is a standalone, self-hosted IoT fleet management platform for device enrollment, diagnostics, configuration, and safe firmware updates.
 
-The Next.js and TypeScript web UI uses a FastAPI REST API backed by PostgreSQL. The initial hardware target is WT32-ETH01 with a DS18B20 sensor and ESP-IDF firmware.
+The React + Vite and TypeScript web UI uses a FastAPI REST API backed by PostgreSQL. The initial hardware target is WT32-ETH01 with a DS18B20 sensor and ESP-IDF firmware.
 
 Controllers initiate HTTPS connections and send heartbeats. Prometheus scrapes device metrics directly. Pulse runs with its own stack.
 

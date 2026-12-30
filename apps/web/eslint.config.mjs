@@ -1,5 +1,13 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import next from "eslint-config-next/core-web-vitals";
-import typescript from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
+import hooks from "eslint-plugin-react-hooks";
 
-export default defineConfig([...next, ...typescript, globalIgnores([".next/**", "next-env.d.ts"])]);
+export default defineConfig([
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{ts,tsx}"],
+    plugins: { "react-hooks": hooks },
+    rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "warn" },
+  },
+  globalIgnores(["dist/**", "lib/api/schema.d.ts"]),
+]);

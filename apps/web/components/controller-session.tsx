@@ -1,13 +1,10 @@
-"use client";
-
 import { useActionState, useState } from "react";
-import Image from "next/image";
-import { Eye, EyeOff, ShieldCheck, UserRound } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { Eye, EyeOff, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { useLocale, useTranslations } from "@/i18n";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { login, logout } from "@/app/[locale]/(console)/controllers/actions";
-import { Button } from "@/components/ui/button";
+import { login, logout } from "@/lib/api/session";
+import { useRevalidator } from "react-router-dom";
 
 export function ControllerSignIn() {
   const t = useTranslations("auth");
@@ -15,7 +12,12 @@ export function ControllerSignIn() {
   const errors = useTranslations("controllers");
   const locale = useLocale();
   const pathname = usePathname();
-  const [state, action, pending] = useActionState(login, {});
+  const { revalidate } = useRevalidator();
+  const [state, action, pending] = useActionState(async (previous: Parameters<typeof login>[0], form: FormData) => {
+    const result = await login(previous, form);
+    if (!result.error) await revalidate();
+    return result;
+  }, {});
   const [username, setUsername] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -23,7 +25,7 @@ export function ControllerSignIn() {
     <div className="signal-auth">
       <aside className="signal-auth-brand">
         <div className="signal-auth-lockup">
-          <Image src="/pulse-signal.png" width={38} height={38} alt="" unoptimized />
+          <img src="/pulse-icon.svg" width={38} height={38} alt="" />
           <div><strong>{shell("brand")}</strong><p>{t("tagline")}</p></div>
         </div>
         <div className="signal-auth-intro">
@@ -76,14 +78,20 @@ export function ControllerSignIn() {
   );
 }
 
-export function ControllerSignOut() {
+export function SignOut() {
   const t = useTranslations("controllers");
-  const [state, action, pending] = useActionState(logout, {});
+  const { revalidate } = useRevalidator();
+  const [state, action, pending] = useActionState(async () => {
+    const result = await logout();
+    if (!result.error) await revalidate();
+    return result;
+  }, {});
   return (
-    <form action={action} className="flex flex-col items-start gap-1">
-      <Button type="submit" disabled={pending} className="button">
+    <form action={action} className="rail-sign-out">
+      <button type="submit" disabled={pending} className="nav-item">
+        <LogOut aria-hidden />
         {t("signOut")}
-      </Button>
+      </button>
       {state.error && <p role="alert" className="signal-error">{t(state.error)}</p>}
     </form>
   );

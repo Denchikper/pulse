@@ -1,3 +1,4 @@
+import os
 import re
 from collections.abc import Callable, Coroutine
 from datetime import datetime
@@ -38,6 +39,7 @@ class AuthRoute(APIRoute):
 
 router = APIRouter(prefix="/admin/v1/auth", tags=["admin-auth"], route_class=AuthRoute)
 _bearer = HTTPBearer(auto_error=False)
+_BROWSER_COOKIE = "pulse_admin_session"
 Database = Annotated[Session, Depends(get_database_session)]
 Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
@@ -65,13 +67,22 @@ def unauthorized() -> HTTPException:
     )
 
 
-def require_token(credentials: Credentials) -> str:
-    if (
-        credentials is None
-        or re.fullmatch(r"[A-Za-z0-9_-]{43}", credentials.credentials) is None
-    ):
+def _browser_request(request: Request) -> bool:
+    return request.headers.get("X-Pulse-Console") == "1"
+
+
+def _token_digest(token: str | None) -> str:
+    if token is None or re.fullmatch(r"[A-Za-z0-9_-]{43}", token) is None:
         raise unauthorized()
-    return session_digest(credentials.credentials)
+    return session_digest(token)
+
+
+def require_token(request: Request, credentials: Credentials) -> str:
+    if credentials is not None:
+        return _token_digest(credentials.credentials)
+    if request.method == "GET" and _browser_request(request):
+        return _token_digest(request.cookies.get(_BROWSER_COOKIE))
+    raise unauthorized()
 
 
 SessionToken = Annotated[str, Depends(require_token)]
@@ -108,3 +119,48 @@ def logout(token_hash: SessionToken, db: Database) -> Response:
     if not revoke_session(db, token_hash):
         raise unauthorized()
     return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
+class BrowserLoginRequest(LoginRequest):
+    remember: bool = False
+
+
+def require_browser_request(request: Request) -> None:
+    if not _browser_request(request):
+        raise HTTPException(status_code=403, detail="Invalid console request")
+
+
+@router.post(
+    "/browser/login", status_code=204, dependencies=[Depends(require_browser_request)]
+)
+def browser_login(
+    body: BrowserLoginRequest, request: Request, db: Database
+) -> Response:
+    response = Response(status_code=204)
+    session = login(body, response, db)
+    site = os.environ.get("PULSE_SITE_ADDRESS", "http://localhost")
+    secure = request.url.scheme == "https" or site not in (
+        "http://localhost",
+        "http://127.0.0.1",
+    )
+    response.set_cookie(
+        _BROWSER_COOKIE,
+        session.access_token,
+        httponly=True,
+        secure=secure,
+        samesite="strict",
+        expires=session.expires_at if body.remember else None,
+    )
+    return response
+
+
+@router.post(
+    "/browser/logout", status_code=204, dependencies=[Depends(require_browser_request)]
+)
+def browser_logout(request: Request, db: Database) -> Response:
+    token = request.cookies.get(_BROWSER_COOKIE)
+    if token and re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        revoke_session(db, session_digest(token))
+    response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    response.delete_cookie(_BROWSER_COOKIE, httponly=True, samesite="strict")
+    return response

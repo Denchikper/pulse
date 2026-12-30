@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 import type { Device } from "@/lib/api/client";
 import { ControllerStatus, LastSeen } from "./controller-status";

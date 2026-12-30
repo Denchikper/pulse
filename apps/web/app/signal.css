@@ -287,3 +287,52 @@
 @media (max-width: 380px) {
   .signal-auth-brand { padding-top: 60px; }
 }
+
+/* Pulse Signal v2 */
+.signal-design .top { justify-content: flex-end; }
+.signal-design .registry-heading { margin-bottom: 10px; }
+.signal-design .registry, .signal-design .settings-form {
+  border: 0;
+  background: transparent;
+}
+.signal-design .registry .toolbar {
+  padding: 0 0 8px;
+  border: 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.signal-design .registry .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  background: transparent;
+  border: 0;
+  margin: 0;
+}
+.signal-design .registry .metric { padding: 4px 0; gap: 6px; border: 0; }
+.signal-design .registry .metric b { font-size: 14px; }
+.signal-design .registry .filters { margin-inline-start: auto; }
+.signal-design .registry th { background: transparent; }
+.signal-design .registry .foot { border: 0; }
+.signal-design .detail {
+  border: 0;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+.signal-design .detail-actions .button.primary {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+.signal-design .settings-form { padding-inline: 0; }
+.signal-design .settings-form .settings-block { padding-block: 0; }
+.signal-design .rail-sign-out {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.signal-design .rail-sign-out .signal-error { margin-inline: 16px; }
+@media (max-width: 580px) {
+  .signal-design .registry .filters { margin-inline-start: 0; }
+  .signal-design .rail-sign-out { flex-basis: 100%; padding-top: 3px; }
+}

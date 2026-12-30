@@ -1,8 +1,8 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 
-export default async function ControllerNotFound() {
-  const t = await getTranslations("controllers");
+export default function ControllerNotFound() {
+  const t = useTranslations("controllers");
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t("missing")}</h1>

@@ -1,14 +1,12 @@
-"use client";
-
 import { Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useEffect, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export function ControllerFilters({ q, status }: { q: string; status: string }) {
   const t = useTranslations("controllers");
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
@@ -20,7 +18,7 @@ export function ControllerFilters({ q, status }: { q: string; status: string }) 
     const filter = String(data.get("status") ?? "");
     if (term) search.set("q", term);
     if (filter) search.set("status", filter);
-    timer.current = setTimeout(() => router.replace(search.size ? `${pathname}?${search}` : pathname), delay);
+    timer.current = setTimeout(() => void navigate(search.size ? `${pathname}?${search}` : pathname, { replace: true }), delay);
   }
 
   return (

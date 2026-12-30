@@ -13,7 +13,7 @@ Pulse — самостоятельная self-hosted платформа упра
 | Каталог | Назначение |
 | --- | --- |
 | `apps/api/` | FastAPI, серверная бизнес-логика, миграции и тесты API |
-| `apps/web/` | Интерфейс оператора на Next.js и TypeScript, локализация RU/EN |
+| `apps/web/` | Интерфейс оператора на React + Vite и TypeScript, локализация RU/EN |
 | `firmware/`, `hardware/` | Прошивка ESP-IDF и описание аппаратных платформ |
 | `contracts/` | Версионируемые контракты API и Pulse Device Protocol (PDP) |
 | `deploy/`, `tests/` | Развёртывание и сквозные проверки |

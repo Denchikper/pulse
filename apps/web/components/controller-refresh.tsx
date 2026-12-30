@@ -1,31 +1,21 @@
-"use client";
-
-import { useEffect, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useRevalidator } from "react-router-dom";
+import { useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 export function ControllerRefresh() {
-  const router = useRouter();
+  const { revalidate, state } = useRevalidator();
   const t = useTranslations("controllers");
-  const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        startTransition(() => router.refresh());
-      }
+      if (document.visibilityState === "visible") void revalidate();
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [router]);
+  }, [revalidate]);
 
   return (
-    <Button
-      type="button"
-      disabled={pending}
-      className="button"
-      onClick={() => startTransition(() => router.refresh())}
-    >
+    <Button type="button" disabled={state !== "idle"} className="button" onClick={() => void revalidate()}>
       {t("refresh")}
     </Button>
   );
